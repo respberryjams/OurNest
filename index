@@ -1,0 +1,2358 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#F4EFE6" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="OurNest" />
+  <title>OurNest — Ruang Kemas Suami & Isteri</title>
+
+  <!-- Google Fonts: Plus Jakarta Sans & Lora -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            beige: {
+              bg: '#F4EFE6',
+              card: '#FCFBF8',
+              soft: '#EBE3D5',
+              sandLight: '#F7F3EB',
+              border: '#E5DCCB',
+              taupe: '#8A6A4F',
+              taupeDark: '#6E523B',
+              sand: '#B09B80',
+              espresso: '#352E28',
+              muted: '#82766A',
+              sage: '#4A6B3E',
+              sageSoft: '#D8E7D0',
+              terracotta: '#B84A39',
+              terraSoft: '#F9E5E1',
+              amber: '#B87314',
+              amberSoft: '#FBE5B8'
+            }
+          },
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            serif: ['"Lora"', 'serif']
+          },
+          boxShadow: {
+            card: '0 8px 28px -6px rgba(53, 46, 40, 0.06), 0 2px 6px -1px rgba(53, 46, 40, 0.03)',
+            float: '0 12px 32px -4px rgba(53, 46, 40, 0.14), 0 4px 12px -2px rgba(53, 46, 40, 0.06)'
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    * {
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: #EAE3D5;
+      color: #352E28;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      overscroll-behavior-y: none;
+    }
+
+    .app-shell {
+      background: linear-gradient(180deg, #F6F2EA 0%, #F2ECE1 100%);
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.4); opacity: 0.6; }
+    }
+    .sync-pulse {
+      animation: pulseDot 2s infinite ease-in-out;
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(100%); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .modal-sheet {
+      animation: slideUp 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .fade-in {
+      animation: fadeIn 0.22s ease-out;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex justify-center">
+
+  <!-- Mobile App Container -->
+  <div class="w-full max-w-md min-h-screen app-shell flex flex-col relative pb-28 shadow-2xl">
+
+    <!-- Top Header -->
+    <header class="sticky top-0 z-30 bg-[#F6F2EA]/85 backdrop-blur-lg px-5 pt-5 pb-3.5 border-b border-beige-border/60">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-beige-taupe to-beige-taupeDark text-beige-card flex items-center justify-center shadow-sm">
+            <i data-lucide="home" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <div class="flex items-center gap-1.5">
+              <h1 class="font-serif text-xl font-bold tracking-tight text-beige-espresso leading-none">OurNest</h1>
+              <span class="text-[10px] px-1.5 py-0.5 rounded-md bg-beige-soft text-beige-taupe font-bold uppercase tracking-wider">Home</span>
+            </div>
+            <p id="header-subtitle" class="text-[11px] text-beige-muted mt-1 font-medium">Ruang Suami & Isteri</p>
+          </div>
+        </div>
+
+        <!-- Sync Status Pill -->
+        <button onclick="openModal('sync-modal')" id="sync-badge" class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-beige-card border border-beige-border shadow-xs active:scale-95 transition">
+          <span id="sync-dot" class="w-2 h-2 rounded-full bg-amber-500"></span>
+          <span id="sync-label" class="text-[11px] font-semibold text-beige-espresso">Sync...</span>
+          <i data-lucide="sliders-horizontal" class="w-3 h-3 text-beige-muted"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Viewport -->
+    <main class="flex-1 px-5 pt-4 space-y-5">
+
+      <!-- ==================== TAB 1: UTAMA ==================== -->
+      <section id="tab-home" class="space-y-5 fade-in">
+
+        <!-- Greeting & Date Strip -->
+        <div class="flex items-end justify-between px-0.5">
+          <div>
+            <p id="greeting-text" class="text-xs font-semibold text-beige-taupe">Selamat Datang ke Rumah</p>
+            <h2 class="font-serif text-lg font-bold text-beige-espresso mt-0.5">Ringkasan Hari Ini</h2>
+          </div>
+          <span id="today-date-badge" class="text-[11px] font-medium text-beige-muted bg-beige-card/80 border border-beige-border px-2.5 py-1 rounded-full"></span>
+        </div>
+
+        <!-- Editorial Sticky Note Card -->
+        <div class="bg-gradient-to-br from-beige-card to-beige-sandLight border border-beige-border rounded-3xl p-5 shadow-card relative overflow-hidden">
+          <div class="flex items-center justify-between mb-3">
+            <div class="flex items-center gap-2">
+              <span class="w-7 h-7 rounded-xl bg-beige-terraSoft text-beige-terracotta flex items-center justify-center">
+                <i data-lucide="heart" class="w-3.5 h-3.5 fill-current"></i>
+              </span>
+              <span class="text-[11px] font-bold uppercase tracking-widest text-beige-taupe">Nota Pasangan</span>
+            </div>
+            <button onclick="openNoteEditor()" class="px-2.5 py-1 rounded-full bg-beige-soft/80 text-beige-taupe text-[11px] font-semibold hover:bg-beige-soft flex items-center gap-1 active:scale-95 transition">
+              <i data-lucide="pen-line" class="w-3 h-3"></i> Sunting
+            </button>
+          </div>
+
+          <p id="sticky-note-text" class="font-serif text-[15px] text-beige-espresso leading-relaxed italic">
+            "Abang, balik kerja nanti kalau sempat singgah beli susu anak & roti ya."
+          </p>
+
+          <div class="mt-3.5 pt-2.5 border-t border-beige-border/70 flex items-center justify-between text-[11px] text-beige-muted">
+            <span id="sticky-note-author" class="font-semibold text-beige-taupe">Oleh: Isteri</span>
+            <span id="sticky-note-time">Hari ini</span>
+          </div>
+        </div>
+
+        <!-- Bento Summary Cards -->
+        <div class="grid grid-cols-2 gap-3.5">
+          <!-- Grocery Bento -->
+          <button onclick="switchTab('grocery')" class="bg-beige-card border border-beige-border rounded-3xl p-4 text-left shadow-card active:scale-[0.98] transition flex flex-col justify-between">
+            <div class="flex items-center justify-between mb-3">
+              <span class="w-9 h-9 rounded-2xl bg-beige-terraSoft text-beige-terracotta flex items-center justify-center">
+                <i data-lucide="shopping-basket" class="w-4 h-4"></i>
+              </span>
+              <span id="stat-grocery-urgent" class="font-serif text-2xl font-bold text-beige-espresso">0</span>
+            </div>
+            <div>
+              <p class="text-xs font-bold text-beige-espresso">Beli Segera</p>
+              <p id="stat-grocery-budget" class="text-[11px] text-beige-muted mt-0.5">Anggaran: RM 0.00</p>
+            </div>
+          </button>
+
+          <!-- Bills Bento -->
+          <button onclick="switchTab('bills')" class="bg-beige-card border border-beige-border rounded-3xl p-4 text-left shadow-card active:scale-[0.98] transition flex flex-col justify-between">
+            <div class="flex items-center justify-between mb-3">
+              <span class="w-9 h-9 rounded-2xl bg-beige-sageSoft text-beige-sage flex items-center justify-center">
+                <i data-lucide="receipt" class="w-4 h-4"></i>
+              </span>
+              <span id="stat-bills-progress" class="font-serif text-2xl font-bold text-beige-espresso">0/0</span>
+            </div>
+            <div>
+              <p class="text-xs font-bold text-beige-espresso">Bil Selesai</p>
+              <div class="w-full h-1.5 bg-beige-soft rounded-full overflow-hidden mt-1.5">
+                <div id="stat-bills-bar" class="h-full bg-beige-sage rounded-full transition-all duration-300" style="width: 0%"></div>
+              </div>
+              <p id="stat-bills-amount" class="text-[11px] text-beige-muted mt-1">Baki: RM 0.00</p>
+            </div>
+          </button>
+        </div>
+
+        <!-- Saving Target Summary Card on Dashboard -->
+        <button onclick="switchTab('savings')" class="w-full bg-gradient-to-r from-beige-card to-beige-sandLight border border-beige-border rounded-3xl p-4 text-left shadow-card active:scale-[0.99] transition space-y-2.5">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+              <span class="w-9 h-9 rounded-2xl bg-beige-amberSoft text-beige-amber flex items-center justify-center">
+                <i data-lucide="wallet" class="w-4 h-4"></i>
+              </span>
+              <div>
+                <p class="text-xs font-bold text-beige-espresso">Tabung & Sasaran Simpanan</p>
+                <p id="home-savings-subtitle" class="text-[11px] text-beige-muted">0 tabung aktif</p>
+              </div>
+            </div>
+            <span id="home-savings-pct" class="font-serif text-base font-bold text-beige-taupe">0%</span>
+          </div>
+          <div class="w-full h-2 bg-beige-soft rounded-full overflow-hidden">
+            <div id="home-savings-bar" class="h-full bg-beige-amber rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+          <div class="flex items-center justify-between text-[11px] font-semibold">
+            <span id="home-savings-saved" class="text-beige-espresso">Terkumpul: RM 0.00</span>
+            <span id="home-savings-target" class="text-beige-muted">Sasaran: RM 0.00</span>
+          </div>
+        </button>
+
+        <!-- Upcoming Appointments Preview -->
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between px-0.5">
+            <h3 class="font-serif text-base font-bold text-beige-espresso">Appointment Terdekat</h3>
+            <button onclick="switchTab('calendar')" class="text-xs font-semibold text-beige-taupe flex items-center gap-0.5">
+              Kalendar Kuda <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+          <div id="home-appointments-list" class="space-y-2.5"></div>
+        </div>
+
+        <!-- Urgent Groceries Preview -->
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between px-0.5">
+            <h3 class="font-serif text-base font-bold text-beige-espresso">Keperluan Dapur Segera</h3>
+            <button onclick="switchTab('grocery')" class="text-xs font-semibold text-beige-taupe flex items-center gap-0.5">
+              Urus <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+          <div id="home-urgent-groceries" class="space-y-2"></div>
+        </div>
+
+      </section>
+
+      <!-- ==================== TAB 2: BARANG DAPUR ==================== -->
+      <section id="tab-grocery" class="hidden space-y-4 fade-in">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="font-serif text-xl font-bold text-beige-espresso">Barang Dapur</h2>
+            <p class="text-xs text-beige-muted">Ketik status untuk tukar atau pensel untuk sunting</p>
+          </div>
+          <button onclick="shareGroceriesWhatsApp()" class="flex items-center gap-1.5 px-3.5 py-2 rounded-2xl bg-beige-sage text-white text-xs font-semibold shadow-sm active:scale-95 transition">
+            <i data-lucide="share-2" class="w-3.5 h-3.5"></i> Kongsi WA
+          </button>
+        </div>
+
+        <!-- Budget Summary Banner -->
+        <div class="bg-gradient-to-r from-beige-card to-beige-sandLight border border-beige-border rounded-3xl p-4 flex items-center justify-between shadow-card">
+          <div>
+            <p class="text-[10px] uppercase tracking-widest font-bold text-beige-muted">Anggaran Perlu Beli</p>
+            <p id="grocery-total-budget" class="font-serif text-xl font-bold text-beige-espresso mt-0.5">RM 0.00</p>
+          </div>
+          <button onclick="openAddGroceryModal()" class="px-4 py-2.5 rounded-2xl bg-beige-taupe text-white text-xs font-bold flex items-center gap-1.5 shadow-sm active:scale-95 transition">
+            <i data-lucide="plus" class="w-4 h-4"></i> Tambah
+          </button>
+        </div>
+
+        <!-- Category Filter Chips -->
+        <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1" id="grocery-filters">
+          <button onclick="setGroceryFilter('Semua')" data-filter="Semua" class="g-filter-btn px-4 py-1.5 rounded-full text-xs font-semibold bg-beige-taupe text-white shadow-xs shrink-0 transition">Semua</button>
+          <button onclick="setGroceryFilter('Perlu Beli')" data-filter="Perlu Beli" class="g-filter-btn px-4 py-1.5 rounded-full text-xs font-semibold bg-beige-card border border-beige-border text-beige-espresso shrink-0 transition">Perlu Beli</button>
+          <button onclick="setGroceryFilter('Barang Basah')" data-filter="Barang Basah" class="g-filter-btn px-4 py-1.5 rounded-full text-xs font-semibold bg-beige-card border border-beige-border text-beige-espresso shrink-0 transition">Barang Basah</button>
+          <button onclick="setGroceryFilter('Barang Kering')" data-filter="Barang Kering" class="g-filter-btn px-4 py-1.5 rounded-full text-xs font-semibold bg-beige-card border border-beige-border text-beige-espresso shrink-0 transition">Barang Kering</button>
+          <button onclick="setGroceryFilter('Keperluan Rumah')" data-filter="Keperluan Rumah" class="g-filter-btn px-4 py-1.5 rounded-full text-xs font-semibold bg-beige-card border border-beige-border text-beige-espresso shrink-0 transition">Keperluan Rumah</button>
+        </div>
+
+        <!-- Grocery List Container -->
+        <div id="grocery-list" class="space-y-2.5"></div>
+      </section>
+
+      <!-- ==================== TAB 3: KALENDAR KUDA & APPOINTMENT ==================== -->
+      <section id="tab-calendar" class="hidden space-y-4 fade-in">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 class="font-serif text-xl font-bold text-beige-espresso">Kalendar Kuda</h2>
+            <p class="text-xs text-beige-muted">Cuti Umum, Cuti Sekolah & Appointment</p>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button onclick="openAddLeaveModal()" class="px-3 py-2.5 rounded-2xl bg-beige-amberSoft border border-beige-amber/40 text-beige-amber text-xs font-bold flex items-center gap-1 shadow-xs active:scale-95 transition">
+              <i data-lucide="palmtree" class="w-3.5 h-3.5"></i> + Cuti/AL
+            </button>
+            <button onclick="openAddAppointmentModal()" class="px-3.5 py-2.5 rounded-2xl bg-beige-taupe text-white text-xs font-bold flex items-center gap-1 shadow-sm active:scale-95 transition">
+              <i data-lucide="calendar-plus" class="w-3.5 h-3.5"></i> Acara
+            </button>
+          </div>
+        </div>
+
+        <!-- Kumpulan Negeri Toggle (Kumpulan B vs Kumpulan A) -->
+        <div class="bg-beige-card border border-beige-border rounded-2xl p-2 flex items-center justify-between shadow-xs">
+          <span class="text-[11px] font-semibold text-beige-muted pl-2">Takwim Sekolah:</span>
+          <div class="flex gap-1 bg-beige-bg p-1 rounded-xl">
+            <button onclick="setSchoolGroup('B')" id="grp-btn-B" class="px-2.5 py-1 rounded-lg text-[10px] font-bold transition">
+              Kump. B (Sel/KL/Dll)
+            </button>
+            <button onclick="setSchoolGroup('A')" id="grp-btn-A" class="px-2.5 py-1 rounded-lg text-[10px] font-bold transition">
+              Kump. A (Jhr/Kdh/Kel/Trg)
+            </button>
+          </div>
+        </div>
+
+        <!-- Kalendar Kuda Card -->
+        <div class="bg-beige-card border-2 border-beige-border rounded-3xl overflow-hidden shadow-card">
+          <!-- Classic Kalendar Kuda Top Banner -->
+          <div class="bg-gradient-to-r from-beige-taupeDark via-beige-taupe to-beige-taupeDark text-beige-card px-4 py-3 flex items-center justify-between">
+            <div>
+              <div class="flex items-center gap-2">
+                <h3 id="cal-month-title" class="font-serif text-lg font-bold tracking-wide">DISEMBER 2026</h3>
+                <button onclick="jumpToTodayCalendar()" class="px-2 py-0.5 rounded-full bg-white/20 text-white text-[10px] font-bold hover:bg-white/30 transition">
+                  Hari Ini
+                </button>
+              </div>
+              <p id="cal-hijri-subtitle" class="text-[10px] text-beige-soft/90 font-medium mt-0.5">Jamadilakhir - Rejab 1448H</p>
+            </div>
+
+            <div class="flex items-center gap-1.5">
+              <button onclick="changeCalendarMonth(-1)" class="w-8 h-8 rounded-xl bg-white/15 hover:bg-white/25 flex items-center justify-center text-white active:scale-95 transition" title="Bulan Sebelumnya">
+                <i data-lucide="chevron-left" class="w-4 h-4"></i>
+              </button>
+              <button onclick="changeCalendarMonth(1)" class="w-8 h-8 rounded-xl bg-white/15 hover:bg-white/25 flex items-center justify-center text-white active:scale-95 transition" title="Bulan Berikutnya">
+                <i data-lucide="chevron-right" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Weekday Strip (Kalendar Kuda Style) -->
+          <div id="cal-weekday-header" class="grid grid-cols-7 bg-beige-soft/80 border-b border-beige-border text-center py-2 text-[10px] font-extrabold uppercase tracking-wider"></div>
+
+          <!-- Calendar Days Grid -->
+          <div id="cal-days-grid" class="grid grid-cols-7 gap-1 p-1.5 bg-beige-bg/60"></div>
+
+          <!-- Kalendar Kuda Legend (High Contrast) -->
+          <div class="bg-beige-sandLight px-3.5 py-2.5 border-t border-beige-border grid grid-cols-2 gap-y-1.5 gap-x-2 text-[10px] font-bold">
+            <span class="flex items-center gap-1.5 text-beige-terracotta">
+              <span class="w-3 h-3 rounded-xs bg-beige-terracotta inline-block shadow-2xs"></span> Cuti Umum (Merah)
+            </span>
+            <span class="flex items-center gap-1.5 text-beige-sage">
+              <span class="w-3 h-3 rounded-xs bg-beige-sageSoft border-b-2 border-beige-sage inline-block"></span> Cuti Sekolah KPM
+            </span>
+            <span class="flex items-center gap-1.5 text-beige-amber">
+              <span class="w-3 h-3 rounded-xs bg-beige-amberSoft border border-dashed border-beige-amber inline-block"></span> Cuti Sendiri / AL
+            </span>
+            <span class="flex items-center gap-1.5 text-beige-espresso">
+              <span class="w-2.5 h-2.5 rounded-full bg-beige-espresso inline-block"></span> Ada Appointment
+            </span>
+          </div>
+        </div>
+
+        <!-- Selected Date Holiday / Info Banner -->
+        <div id="selected-date-holiday-box" class="hidden rounded-2xl p-3.5 flex items-start justify-between gap-2 border">
+          <div class="flex items-start gap-2.5">
+            <i data-lucide="sparkles" class="w-4 h-4 shrink-0 mt-0.5"></i>
+            <div>
+              <p id="selected-holiday-title" class="text-xs font-extrabold">Hari Cuti</p>
+              <p id="selected-holiday-desc" class="text-[11px] opacity-90 mt-0.5 font-medium"></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Holidays & School Breaks List for Current Viewed Month -->
+        <div class="bg-beige-card border border-beige-border rounded-3xl p-4 shadow-card space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h3 id="month-holidays-heading" class="font-serif text-sm font-bold text-beige-espresso">Senarai Cuti Bulan Ini</h3>
+            <span id="month-holidays-badge" class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-beige-soft text-beige-taupe">0 cuti</span>
+          </div>
+          <div id="month-holidays-list" class="space-y-2"></div>
+        </div>
+
+        <!-- Selected Date Filter Bar for Appointments -->
+        <div class="flex items-center justify-between px-1 pt-1">
+          <h3 id="appointments-section-title" class="font-serif text-base font-bold text-beige-espresso">Semua Appointment</h3>
+          <button id="clear-date-filter-btn" onclick="clearCalendarDateFilter()" class="hidden text-xs font-bold text-beige-taupe bg-beige-soft px-3 py-1 rounded-full active:scale-95 transition">
+            Papar Semua
+          </button>
+        </div>
+
+        <div id="appointments-list" class="space-y-3"></div>
+      </section>
+
+      <!-- ==================== TAB 4: TABUNG & SAVING TARGET ==================== -->
+      <section id="tab-savings" class="hidden space-y-4 fade-in">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 class="font-serif text-xl font-bold text-beige-espresso">Tabung Simpanan</h2>
+            <p class="text-xs text-beige-muted">Sasaran cuti, kecemasan & matlamat bersama</p>
+          </div>
+          <button onclick="openAddSavingModal()" class="px-3.5 py-2.5 rounded-2xl bg-beige-taupe text-white text-xs font-bold flex items-center gap-1.5 shadow-sm active:scale-95 transition">
+            <i data-lucide="plus" class="w-4 h-4"></i> Sasaran
+          </button>
+        </div>
+
+        <!-- Total Savings Overview Banner -->
+        <div class="bg-gradient-to-br from-beige-taupeDark via-beige-taupe to-beige-taupeDark text-beige-card rounded-3xl p-5 shadow-card space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="text-[10px] uppercase tracking-widest font-bold text-beige-soft/85">Jumlah Simpanan Terkumpul</p>
+              <p id="savings-total-collected" class="font-serif text-2xl font-bold mt-0.5">RM 0.00</p>
+            </div>
+            <div class="w-11 h-11 rounded-2xl bg-white/15 flex items-center justify-center">
+              <i data-lucide="wallet" class="w-5 h-5 text-amber-200"></i>
+            </div>
+          </div>
+
+          <div class="w-full h-2 bg-black/20 rounded-full overflow-hidden">
+            <div id="savings-overall-bar" class="h-full bg-amber-300 rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+
+          <div class="flex items-center justify-between text-[11px] text-beige-soft/90 font-medium">
+            <span id="savings-total-goal">Sasaran Keseluruhan: RM 0.00</span>
+            <span id="savings-overall-pct" class="font-bold text-amber-200">0%</span>
+          </div>
+        </div>
+
+        <!-- Category Filter Chips -->
+        <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1" id="savings-filters">
+          <button onclick="setSavingFilter('Semua')" data-sfilter="Semua" class="s-filter-btn px-4 py-1.5 rounded-full text-xs font-semibold bg-beige-taupe text-white shadow-xs shrink-0 transition">Semua</button>
+          <button onclick="setSavingFilter('Cuti & Percutian')" data-sfilter="Cuti & Percutian" class="s-filter-btn px-4 py-1.5 rounded-full text-xs font-semibold bg-beige-card border border-beige-border text-beige-espresso shrink-0 transition">Cuti & Percutian</button>
+          <button onclick="setSavingFilter('Kecemasan')" data-sfilter="Kecemasan" class="s-filter-btn px-4 py-1.5 rounded-full text-xs font-semibold bg-beige-card border border-beige-border text-beige-espresso shrink-0 transition">Kecemasan</button>
+          <button onclick="setSavingFilter('Keluarga & Raya')" data-sfilter="Keluarga & Raya" class="s-filter-btn px-4 py-1.5 rounded-full text-xs font-semibold bg-beige-card border border-beige-border text-beige-espresso shrink-0 transition">Keluarga & Raya</button>
+          <button onclick="setSavingFilter('Lain-lain')" data-sfilter="Lain-lain" class="s-filter-btn px-4 py-1.5 rounded-full text-xs font-semibold bg-beige-card border border-beige-border text-beige-espresso shrink-0 transition">Lain-lain</button>
+        </div>
+
+        <!-- Savings Targets List -->
+        <div id="savings-list" class="space-y-3"></div>
+      </section>
+
+      <!-- ==================== TAB 5: BIL & TUGASAN ==================== -->
+      <section id="tab-bills" class="hidden space-y-6 fade-in">
+        <!-- Monthly Bills Section -->
+        <div class="space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h2 class="font-serif text-xl font-bold text-beige-espresso">Bil Bulanan</h2>
+              <p class="text-xs text-beige-muted">Tandakan apabila pembayaran selesai</p>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button onclick="resetMonthlyBills()" class="px-3 py-2 rounded-2xl bg-beige-card border border-beige-border text-beige-taupe text-xs font-bold flex items-center gap-1 shadow-xs active:scale-95 transition" title="Tandakan semua bil sebagai belum dibayar untuk bulan baharu">
+                <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Reset Bulan
+              </button>
+              <button onclick="openAddBillModal()" class="px-3.5 py-2 rounded-2xl bg-beige-taupe text-white text-xs font-bold flex items-center gap-1 shadow-sm active:scale-95 transition">
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i> Bil
+              </button>
+            </div>
+          </div>
+          <div id="bills-list" class="space-y-2.5"></div>
+        </div>
+
+        <!-- Household Chores Section -->
+        <div class="space-y-3 pt-4 border-t border-beige-border">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="font-serif text-lg font-bold text-beige-espresso">Tugasan Rumah</h2>
+              <p class="text-xs text-beige-muted">Kongsi tugasan harian bersama</p>
+            </div>
+            <button onclick="openModal('chore-modal')" class="px-3.5 py-2 rounded-2xl bg-beige-card border border-beige-border text-beige-espresso text-xs font-bold flex items-center gap-1 shadow-xs active:scale-95 transition">
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i> Tugasan
+            </button>
+          </div>
+          <div id="chores-list" class="space-y-2"></div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Floating Glass Bottom Navigation Bar (5 Tabs) -->
+    <div class="fixed bottom-4 left-1/2 -translate-x-1/2 w-full max-w-md px-4 z-30">
+      <nav class="bg-beige-card/95 backdrop-blur-xl border border-beige-border/90 rounded-3xl shadow-float p-1.5">
+        <div class="grid grid-cols-5 gap-1">
+          <button onclick="switchTab('home')" data-nav="home" class="nav-btn flex flex-col items-center justify-center py-2 rounded-2xl text-beige-card bg-beige-taupe font-semibold shadow-xs transition">
+            <i data-lucide="layout-grid" class="w-4 h-4"></i>
+            <span class="text-[10px] mt-1">Utama</span>
+          </button>
+          <button onclick="switchTab('grocery')" data-nav="grocery" class="nav-btn flex flex-col items-center justify-center py-2 rounded-2xl text-beige-muted font-medium hover:text-beige-espresso transition">
+            <i data-lucide="shopping-bag" class="w-4 h-4"></i>
+            <span class="text-[10px] mt-1">Dapur</span>
+          </button>
+          <button onclick="switchTab('calendar')" data-nav="calendar" class="nav-btn flex flex-col items-center justify-center py-2 rounded-2xl text-beige-muted font-medium hover:text-beige-espresso transition">
+            <i data-lucide="calendar-heart" class="w-4 h-4"></i>
+            <span class="text-[10px] mt-1">Jadual</span>
+          </button>
+          <button onclick="switchTab('savings')" data-nav="savings" class="nav-btn flex flex-col items-center justify-center py-2 rounded-2xl text-beige-muted font-medium hover:text-beige-espresso transition">
+            <i data-lucide="wallet" class="w-4 h-4"></i>
+            <span class="text-[10px] mt-1">Tabung</span>
+          </button>
+          <button onclick="switchTab('bills')" data-nav="bills" class="nav-btn flex flex-col items-center justify-center py-2 rounded-2xl text-beige-muted font-medium hover:text-beige-espresso transition">
+            <i data-lucide="check-square" class="w-4 h-4"></i>
+            <span class="text-[10px] mt-1">Bil</span>
+          </button>
+        </div>
+      </nav>
+    </div>
+
+  </div>
+
+  <!-- ==================== TOAST NOTIFICATION ==================== -->
+  <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 hidden">
+    <div class="bg-beige-espresso/95 backdrop-blur-md text-beige-card text-xs font-medium px-4 py-2.5 rounded-full shadow-xl flex items-center gap-2 border border-white/10">
+      <i data-lucide="sparkles" class="w-3.5 h-3.5 text-amber-300"></i>
+      <span id="toast-msg">Dikemas kini</span>
+    </div>
+  </div>
+
+  <!-- ==================== MODALS ==================== -->
+
+  <!-- 1. Sync & Family Room Modal -->
+  <div id="sync-modal" class="fixed inset-0 bg-beige-espresso/40 backdrop-blur-xs z-50 hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-beige-card w-full max-w-md rounded-t-3xl sm:rounded-3xl p-6 border border-beige-border modal-sheet space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="font-serif text-lg font-bold text-beige-espresso">Tetapan Keluarga & Sync</h3>
+          <p class="text-xs text-beige-muted">Gunakan kod yang sama untuk sync masa nyata</p>
+        </div>
+        <button onclick="closeModal('sync-modal')" class="p-2 rounded-full bg-beige-soft text-beige-espresso">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div>
+        <label class="block text-xs font-semibold text-beige-espresso mb-1.5">Peranan Saya</label>
+        <div class="grid grid-cols-2 gap-2.5">
+          <button type="button" onclick="selectRole('Suami')" id="role-suami" class="py-3 px-3 rounded-2xl border text-xs font-semibold flex items-center justify-center gap-2 transition">
+            <i data-lucide="user" class="w-4 h-4"></i> Saya Suami
+          </button>
+          <button type="button" onclick="selectRole('Isteri')" id="role-isteri" class="py-3 px-3 rounded-2xl border text-xs font-semibold flex items-center justify-center gap-2 transition">
+            <i data-lucide="heart" class="w-4 h-4"></i> Saya Isteri
+          </button>
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-xs font-semibold text-beige-espresso mb-1.5">Kod Keluarga (Room ID)</label>
+        <input type="text" id="input-room-code" placeholder="Contoh: OURNEST-88" class="w-full px-4 py-3 rounded-2xl bg-beige-bg border border-beige-border text-sm font-bold uppercase tracking-wider text-beige-espresso focus:outline-none focus:border-beige-taupe" />
+        <p class="text-[11px] text-beige-muted mt-1.5">Pastikan anda dan pasangan menggunakan kod yang sama.</p>
+      </div>
+
+      <div class="flex gap-2.5 pt-1">
+        <button onclick="saveSyncSettings()" class="flex-1 py-3 rounded-2xl bg-beige-taupe text-white text-xs font-bold shadow-sm active:scale-95 transition">
+          Simpan & Sambung
+        </button>
+        <button onclick="invitePartnerWhatsApp()" class="px-4 py-3 rounded-2xl bg-beige-sage text-white text-xs font-bold flex items-center gap-1.5 shadow-sm active:scale-95 transition">
+          <i data-lucide="send" class="w-3.5 h-3.5"></i> Jemput WA
+        </button>
+      </div>
+
+      <div class="pt-3 border-t border-beige-border flex items-center justify-between text-[11px] text-beige-muted">
+        <span>Firebase Live Sync Aktif</span>
+        <button onclick="resetAllData()" class="text-beige-terracotta font-semibold hover:underline">Kosongkan Data</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. Edit Sticky Note Modal -->
+  <div id="note-modal" class="fixed inset-0 bg-beige-espresso/40 backdrop-blur-xs z-50 hidden flex items-end sm:items-center justify-center">
+    <div class="bg-beige-card w-full max-w-md rounded-t-3xl sm:rounded-3xl p-6 border border-beige-border modal-sheet space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="font-serif text-lg font-bold text-beige-espresso">Nota Untuk Pasangan</h3>
+        <button onclick="closeModal('note-modal')" class="p-2 rounded-full bg-beige-soft text-beige-espresso">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <textarea id="input-note-text" rows="3" placeholder="Tulis pesan ringkas atau ingatan untuk pasangan..." class="w-full p-4 rounded-2xl bg-beige-bg border border-beige-border text-sm text-beige-espresso focus:outline-none focus:border-beige-taupe"></textarea>
+      <button onclick="saveStickyNote()" class="w-full py-3.5 rounded-2xl bg-beige-taupe text-white text-xs font-bold shadow-sm active:scale-95 transition">
+        Kemas Kini Nota
+      </button>
+    </div>
+  </div>
+
+  <!-- 3. Add / Edit Grocery Modal -->
+  <div id="grocery-modal" class="fixed inset-0 bg-beige-espresso/40 backdrop-blur-xs z-50 hidden flex items-end sm:items-center justify-center">
+    <div class="bg-beige-card w-full max-w-md rounded-t-3xl sm:rounded-3xl p-6 border border-beige-border modal-sheet space-y-3.5 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 id="grocery-modal-title" class="font-serif text-lg font-bold text-beige-espresso">Tambah Barang Dapur</h3>
+        <button onclick="closeModal('grocery-modal')" class="p-2 rounded-full bg-beige-soft text-beige-espresso">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <input type="hidden" id="g-edit-id" value="" />
+
+      <div>
+        <label class="block text-xs font-semibold mb-1">Nama Barang</label>
+        <input type="text" id="g-name" placeholder="Contoh: Ayam segar, Beras 10kg, Pampers" class="w-full px-4 py-3 rounded-2xl bg-beige-bg border border-beige-border text-sm focus:outline-none focus:border-beige-taupe" />
+      </div>
+
+      <div class="grid grid-cols-2 gap-2.5">
+        <div>
+          <label class="block text-xs font-semibold mb-1">Kategori</label>
+          <select id="g-category" class="w-full px-3.5 py-3 rounded-2xl bg-beige-bg border border-beige-border text-xs font-medium focus:outline-none">
+            <option value="Barang Basah">Barang Basah</option>
+            <option value="Barang Kering">Barang Kering</option>
+            <option value="Keperluan Rumah">Keperluan Rumah</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">Status Stok</label>
+          <select id="g-status" class="w-full px-3.5 py-3 rounded-2xl bg-beige-bg border border-beige-border text-xs font-medium focus:outline-none">
+            <option value="urgent">Beli Segera</option>
+            <option value="low">Hampir Habis</option>
+            <option value="ok">Ada Stok</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2.5">
+        <div>
+          <label class="block text-xs font-semibold mb-1">Kuantiti / Catatan</label>
+          <input type="text" id="g-qty" placeholder="Contoh: 2 pek" class="w-full px-3.5 py-3 rounded-2xl bg-beige-bg border border-beige-border text-xs focus:outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">Anggaran (RM)</label>
+          <input type="number" step="0.01" id="g-price" placeholder="0.00" class="w-full px-3.5 py-3 rounded-2xl bg-beige-bg border border-beige-border text-xs focus:outline-none" />
+        </div>
+      </div>
+
+      <button onclick="saveGroceryItem()" id="grocery-submit-btn" class="w-full py-3.5 rounded-2xl bg-beige-taupe text-white text-xs font-bold shadow-sm active:scale-95 transition">
+        Simpan ke Senarai
+      </button>
+    </div>
+  </div>
+
+  <!-- 4. Add / Edit Appointment Modal -->
+  <div id="appointment-modal" class="fixed inset-0 bg-beige-espresso/40 backdrop-blur-xs z-50 hidden flex items-end sm:items-center justify-center">
+    <div class="bg-beige-card w-full max-w-md rounded-t-3xl sm:rounded-3xl p-6 border border-beige-border modal-sheet space-y-3.5 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 id="appointment-modal-title" class="font-serif text-lg font-bold text-beige-espresso">Tambah Appointment</h3>
+        <button onclick="closeModal('appointment-modal')" class="p-2 rounded-full bg-beige-soft text-beige-espresso">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <input type="hidden" id="a-edit-id" value="" />
+
+      <div>
+        <label class="block text-xs font-semibold mb-1">Tajuk Appointment</label>
+        <input type="text" id="a-title" placeholder="Contoh: Checkup Klinik Kesihatan Anak" class="w-full px-4 py-3 rounded-2xl bg-beige-bg border border-beige-border text-sm focus:outline-none" />
+      </div>
+
+      <div class="grid grid-cols-2 gap-2.5">
+        <div>
+          <label class="block text-xs font-semibold mb-1">Tarikh</label>
+          <input type="date" id="a-date" class="w-full px-3.5 py-3 rounded-2xl bg-beige-bg border border-beige-border text-xs focus:outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">Masa</label>
+          <input type="time" id="a-time" value="09:00" class="w-full px-3.5 py-3 rounded-2xl bg-beige-bg border border-beige-border text-xs focus:outline-none" />
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2.5">
+        <div>
+          <label class="block text-xs font-semibold mb-1">Kategori</label>
+          <select id="a-category" class="w-full px-3.5 py-3 rounded-2xl bg-beige-bg border border-beige-border text-xs focus:outline-none">
+            <option value="Kesihatan">Kesihatan / Klinik</option>
+            <option value="Kenderaan">Servis Kenderaan</option>
+            <option value="Keluarga">Keluarga / Kenduri</option>
+            <option value="Urusan">Urusan Rasmi</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">Lokasi (Waze/Maps)</label>
+          <input type="text" id="a-location" placeholder="Contoh: KK Hulu Langat" class="w-full px-3.5 py-3 rounded-2xl bg-beige-bg border border-beige-border text-xs focus:outline-none" />
+        </div>
+      </div>
+
+      <button onclick="saveAppointment()" id="appointment-submit-btn" class="w-full py-3.5 rounded-2xl bg-beige-taupe text-white text-xs font-bold shadow-sm active:scale-95 transition">
+        Simpan Appointment
+      </button>
+    </div>
+  </div>
+
+  <!-- 5. Add Personal Leave / AL Modal -->
+  <div id="leave-modal" class="fixed inset-0 bg-beige-espresso/40 backdrop-blur-xs z-50 hidden flex items-end sm:items-center justify-center">
+    <div class="bg-beige-card w-full max-w-md rounded-t-3xl sm:rounded-3xl p-6 border border-beige-border modal-sheet space-y-3.5 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="font-serif text-lg font-bold text-beige-espresso">Tanda Cuti / Annual Leave</h3>
+          <p class="text-xs text-beige-muted">Akan ditanda kotak kuning keemasan (AL) pada kalendar</p>
+        </div>
+        <button onclick="closeModal('leave-modal')" class="p-2 rounded-full bg-beige-soft text-beige-espresso">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div>
+        <label class="block text-xs font-semibold mb-1">Nama Cuti (Contoh: AL Suami, Cuti Balik Kampung)</label>
+        <input type="text" id="l-title" placeholder="Contoh: Annual Leave (Suami)" class="w-full px-4 py-3 rounded-2xl bg-beige-bg border border-beige-border text-sm focus:outline-none" />
+      </div>
+
+      <div class="grid grid-cols-2 gap-2.5">
+        <div>
+          <label class="block text-xs font-semibold mb-1">Tarikh Mula</label>
+          <input type="date" id="l-start" class="w-full px-3.5 py-3 rounded-2xl bg-beige-bg border border-beige-border text-xs focus:outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">Tarikh Tamat</label>
+          <input type="date" id="l-end" class="w-full px-3.5 py-3 rounded-2xl bg-beige-bg border border-beige-border text-xs focus:outline-none" />
+        </div>
+      </div>
+
+      <button onclick="savePersonalLeave()" class="w-full py-3.5 rounded-2xl bg-beige-amber text-white text-xs font-bold shadow-sm active:scale-95 transition">
+        Tanda Cuti / AL pada Kalendar
+      </button>
+    </div>
+  </div>
+
+  <!-- 6. Add / Edit Saving Target Modal -->
+  <div id="saving-modal" class="fixed inset-0 bg-beige-espresso/40 backdrop-blur-xs z-50 hidden flex items-end sm:items-center justify-center">
+    <div class="bg-beige-card w-full max-w-md rounded-t-3xl sm:rounded-3xl p-6 border border-beige-border modal-sheet space-y-3.5 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 id="saving-modal-title" class="font-serif text-lg font-bold text-beige-espresso">Tambah Sasaran Simpanan</h3>
+        <button onclick="closeModal('saving-modal')" class="p-2 rounded-full bg-beige-soft text-beige-espresso">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <input type="hidden" id="s-edit-id" value="" />
+
+      <div>
+        <label class="block text-xs font-semibold mb-1">Nama Tabung / Sasaran</label>
+        <input type="text" id="s-title" placeholder="Contoh: Cuti Sekolah Penang, Tabung Kecemasan, Raya 2027" class="w-full px-4 py-3 rounded-2xl bg-beige-bg border border-beige-border text-sm focus:outline-none" />
+      </div>
+
+      <div class="grid grid-cols-2 gap-2.5">
+        <div>
+          <label class="block text-xs font-semibold mb-1">Kategori</label>
+          <select id="s-category" class="w-full px-3.5 py-3 rounded-2xl bg-beige-bg border border-beige-border text-xs font-medium focus:outline-none">
+            <option value="Cuti & Percutian">Cuti & Percutian</option>
+            <option value="Kecemasan">Kecemasan</option>
+            <option value="Keluarga & Raya">Keluarga & Raya</option>
+            <option value="Lain-lain">Lain-lain</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">Tarikh Sasaran (Opsyenal)</label>
+          <input type="date" id="s-deadline" class="w-full px-3.5 py-3 rounded-2xl bg-beige-bg border border-beige-border text-xs focus:outline-none" />
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2.5">
+        <div>
+          <label class="block text-xs font-semibold mb-1">Sasaran Jumlah (RM)</label>
+          <input type="number" step="0.01" id="s-target" placeholder="1500.00" class="w-full px-3.5 py-3 rounded-2xl bg-beige-bg border border-beige-border text-xs focus:outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">Simpanan Sedia Ada (RM)</label>
+          <input type="number" step="0.01" id="s-saved" placeholder="0.00" class="w-full px-3.5 py-3 rounded-2xl bg-beige-bg border border-beige-border text-xs focus:outline-none" />
+        </div>
+      </div>
+
+      <button onclick="saveSavingTarget()" id="saving-submit-btn" class="w-full py-3.5 rounded-2xl bg-beige-taupe text-white text-xs font-bold shadow-sm active:scale-95 transition">
+        Simpan Tabung
+      </button>
+    </div>
+  </div>
+
+  <!-- 7. Quick Deposit / Withdraw Saving Modal -->
+  <div id="deposit-modal" class="fixed inset-0 bg-beige-espresso/40 backdrop-blur-xs z-50 hidden flex items-end sm:items-center justify-center">
+    <div class="bg-beige-card w-full max-w-md rounded-t-3xl sm:rounded-3xl p-6 border border-beige-border modal-sheet space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 id="deposit-modal-title" class="font-serif text-lg font-bold text-beige-espresso">Kemas Kini Simpanan</h3>
+          <p id="deposit-modal-subtitle" class="text-xs text-beige-muted">Masukkan jumlah simpanan baharu</p>
+        </div>
+        <button onclick="closeModal('deposit-modal')" class="p-2 rounded-full bg-beige-soft text-beige-espresso">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <input type="hidden" id="dep-saving-id" value="" />
+
+      <!-- Quick Amount Presets -->
+      <div class="grid grid-cols-4 gap-2">
+        <button type="button" onclick="setDepositAmount(20)" class="py-2 rounded-xl bg-beige-soft text-beige-espresso text-xs font-bold active:scale-95 transition">+RM20</button>
+        <button type="button" onclick="setDepositAmount(50)" class="py-2 rounded-xl bg-beige-soft text-beige-espresso text-xs font-bold active:scale-95 transition">+RM50</button>
+        <button type="button" onclick="setDepositAmount(100)" class="py-2 rounded-xl bg-beige-soft text-beige-espresso text-xs font-bold active:scale-95 transition">+RM100</button>
+        <button type="button" onclick="setDepositAmount(200)" class="py-2 rounded-xl bg-beige-soft text-beige-espresso text-xs font-bold active:scale-95 transition">+RM200</button>
+      </div>
+
+      <div>
+        <label class="block text-xs font-semibold mb-1">Jumlah (RM)</label>
+        <input type="number" step="0.01" id="dep-amount" placeholder="0.00" class="w-full px-4 py-3 rounded-2xl bg-beige-bg border border-beige-border text-base font-bold text-beige-espresso focus:outline-none focus:border-beige-taupe" />
+      </div>
+
+      <div class="grid grid-cols-2 gap-2.5">
+        <button onclick="applySavingTransaction('add')" class="py-3.5 rounded-2xl bg-beige-sage text-white text-xs font-bold shadow-sm active:scale-95 transition flex items-center justify-center gap-1.5">
+          <i data-lucide="plus-circle" class="w-4 h-4"></i> Tambah Simpanan
+        </button>
+        <button onclick="applySavingTransaction('sub')" class="py-3.5 rounded-2xl bg-beige-terraSoft border border-beige-terracotta/30 text-beige-terracotta text-xs font-bold active:scale-95 transition flex items-center justify-center gap-1.5">
+          <i data-lucide="minus-circle" class="w-4 h-4"></i> Keluar / Guna
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 8. Add / Edit Bill Modal -->
+  <div id="bill-modal" class="fixed inset-0 bg-beige-espresso/40 backdrop-blur-xs z-50 hidden flex items-end sm:items-center justify-center">
+    <div class="bg-beige-card w-full max-w-md rounded-t-3xl sm:rounded-3xl p-6 border border-beige-border modal-sheet space-y-3.5 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 id="bill-modal-title" class="font-serif text-lg font-bold text-beige-espresso">Tambah Bil Bulanan</h3>
+        <button onclick="closeModal('bill-modal')" class="p-2 rounded-full bg-beige-soft text-beige-espresso">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <input type="hidden" id="b-edit-id" value="" />
+
+      <div>
+        <label class="block text-xs font-semibold mb-1">Nama Bil / Langganan</label>
+        <input type="text" id="b-name" placeholder="Contoh: Sewa Rumah, TNB, Unifi, Penapis Air" class="w-full px-4 py-3 rounded-2xl bg-beige-bg border border-beige-border text-sm focus:outline-none" />
+      </div>
+
+      <div class="grid grid-cols-2 gap-2.5">
+        <div>
+          <label class="block text-xs font-semibold mb-1">Jumlah (RM)</label>
+          <input type="number" step="0.01" id="b-amount" placeholder="0.00" class="w-full px-3.5 py-3 rounded-2xl bg-beige-bg border border-beige-border text-xs focus:outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">Tarikh Akhir (Haribulan)</label>
+          <input type="number" min="1" max="31" id="b-due" placeholder="Contoh: 28" class="w-full px-3.5 py-3 rounded-2xl bg-beige-bg border border-beige-border text-xs focus:outline-none" />
+        </div>
+      </div>
+
+      <button onclick="saveBill()" id="bill-submit-btn" class="w-full py-3.5 rounded-2xl bg-beige-taupe text-white text-xs font-bold shadow-sm active:scale-95 transition">
+        Simpan Bil
+      </button>
+    </div>
+  </div>
+
+  <!-- 9. Add Chore Modal -->
+  <div id="chore-modal" class="fixed inset-0 bg-beige-espresso/40 backdrop-blur-xs z-50 hidden flex items-end sm:items-center justify-center">
+    <div class="bg-beige-card w-full max-w-md rounded-t-3xl sm:rounded-3xl p-6 border border-beige-border modal-sheet space-y-3.5 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="font-serif text-lg font-bold text-beige-espresso">Tambah Tugasan Rumah</h3>
+        <button onclick="closeModal('chore-modal')" class="p-2 rounded-full bg-beige-soft text-beige-espresso">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div>
+        <label class="block text-xs font-semibold mb-1">Tugasan</label>
+        <input type="text" id="c-title" placeholder="Contoh: Cuci penapis air / Buang sampah" class="w-full px-4 py-3 rounded-2xl bg-beige-bg border border-beige-border text-sm focus:outline-none" />
+      </div>
+      <button onclick="addChore()" class="w-full py-3.5 rounded-2xl bg-beige-taupe text-white text-xs font-bold shadow-sm active:scale-95 transition">
+        Tambah Tugasan
+      </button>
+    </div>
+  </div>
+<!-- ==================== FIREBASE SDK & APP LOGIC ==================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+    const firebaseConfig = {
+      databaseURL: "https://ournest-ccaf2-default-rtdb.asia-southeast1.firebasedatabase.app/"
+    };
+
+    let db = null;
+    let isCloudConnected = false;
+    let isRemoteUpdate = false;
+
+    try {
+      const app = initializeApp(firebaseConfig);
+      db = getDatabase(app);
+    } catch (err) {
+      console.error("Firebase init error:", err);
+    }
+
+    // ==================== MALAYSIA PUBLIC HOLIDAYS & KPM SCHOOL BREAKS (2026 - 2027) ====================
+    const MALAYSIA_PUBLIC_HOLIDAYS = {
+      // 2026
+      "2026-01-01": "Tahun Baru 2026 (Kecuali Jhr, Kdh, Kel, Perlis, Trg)",
+      "2026-01-17": "Israk dan Mikraj (Kdh, N9, Perlis, Trg)",
+      "2026-02-01": "Hari Thaipusam & Hari Wilayah Persekutuan",
+      "2026-02-17": "Tahun Baru Cina",
+      "2026-02-18": "Tahun Baru Cina (Hari Kedua)",
+      "2026-03-07": "Nuzul Al-Quran (Kebanyakan Negeri)",
+      "2026-03-20": "Hari Raya Aidilfitri (Hari Pertama)",
+      "2026-03-21": "Hari Raya Aidilfitri (Hari Kedua)",
+      "2026-05-01": "Hari Pekerja",
+      "2026-05-27": "Hari Raya Aidiladha (Hari Pertama)",
+      "2026-05-28": "Hari Raya Aidiladha (Hari Kedua - Kel & Trg)",
+      "2026-05-31": "Hari Wesak",
+      "2026-06-01": "Hari Keputeraan YDP Agong",
+      "2026-06-16": "Awal Muharram (Maal Hijrah)",
+      "2026-08-25": "Maulidur Rasul",
+      "2026-08-31": "Hari Kebangsaan",
+      "2026-09-16": "Hari Malaysia",
+      "2026-11-08": "Hari Deepavali",
+      "2026-11-09": "Cuti Gantian Deepavali (Kecuali Sarawak)",
+      "2026-12-11": "Hari Keputeraan Sultan Selangor",
+      "2026-12-25": "Hari Krismas",
+
+      // 2027
+      "2027-01-01": "Tahun Baru 2027 (Kecuali Jhr, Kdh, Kel, Perlis, Trg)",
+      "2027-01-06": "Israk dan Mikraj (Kdh, N9, Perlis, Trg)",
+      "2027-01-21": "Hari Thaipusam",
+      "2027-02-01": "Hari Wilayah Persekutuan (KL, Putrajaya, Labuan)",
+      "2027-02-06": "Tahun Baru Cina",
+      "2027-02-07": "Tahun Baru Cina (Hari Kedua)",
+      "2027-02-08": "Cuti Gantian Tahun Baru Cina",
+      "2027-02-24": "Nuzul Al-Quran (Kebanyakan Negeri)",
+      "2027-03-09": "Hari Raya Aidilfitri (Hari Pertama)",
+      "2027-03-10": "Hari Raya Aidilfitri (Hari Kedua)",
+      "2027-05-01": "Hari Pekerja",
+      "2027-05-16": "Hari Raya Aidiladha",
+      "2027-05-17": "Cuti Gantian Hari Raya Aidiladha",
+      "2027-05-20": "Hari Wesak",
+      "2027-06-06": "Awal Muharram (Maal Hijrah)",
+      "2027-06-07": "Hari Keputeraan YDP Agong",
+      "2027-08-15": "Maulidur Rasul",
+      "2027-08-31": "Hari Kebangsaan",
+      "2027-09-16": "Hari Malaysia",
+      "2027-10-28": "Hari Deepavali (Kecuali Sarawak)",
+      "2027-12-11": "Hari Keputeraan Sultan Selangor",
+      "2027-12-25": "Hari Krismas"
+    };
+
+    const SCHOOL_HOLIDAY_RANGES = {
+      B: [
+        { start: "2026-03-21", end: "2026-03-29", label: "Cuti Penggal 1 KPM" },
+        { start: "2026-05-23", end: "2026-06-07", label: "Cuti Pertengahan Tahun KPM" },
+        { start: "2026-08-29", end: "2026-09-06", label: "Cuti Penggal 2 KPM" },
+        { start: "2026-12-05", end: "2026-12-31", label: "Cuti Akhir Persekolahan KPM" },
+        { start: "2027-03-13", end: "2027-03-21", label: "Cuti Penggal 1 KPM" },
+        { start: "2027-05-22", end: "2027-06-06", label: "Cuti Pertengahan Tahun KPM" },
+        { start: "2027-08-28", end: "2027-09-05", label: "Cuti Penggal 2 KPM" },
+        { start: "2027-12-04", end: "2027-12-31", label: "Cuti Akhir Persekolahan KPM" }
+      ],
+      A: [
+        { start: "2026-03-20", end: "2026-03-28", label: "Cuti Penggal 1 KPM" },
+        { start: "2026-05-22", end: "2026-06-06", label: "Cuti Pertengahan Tahun KPM" },
+        { start: "2026-08-28", end: "2026-09-05", label: "Cuti Penggal 2 KPM" },
+        { start: "2026-12-04", end: "2026-12-31", label: "Cuti Akhir Persekolahan KPM" },
+        { start: "2027-03-12", end: "2027-03-20", label: "Cuti Penggal 1 KPM" },
+        { start: "2027-05-21", end: "2027-06-05", label: "Cuti Pertengahan Tahun KPM" },
+        { start: "2027-08-27", end: "2027-09-04", label: "Cuti Penggal 2 KPM" },
+        { start: "2027-12-03", end: "2027-12-31", label: "Cuti Akhir Persekolahan KPM" }
+      ]
+    };
+
+    const toLocalISO = (dateObj) => {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const d = String(dateObj.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    };
+
+    const getTomorrowISO = () => {
+      const d = new Date();
+      d.setDate(d.getDate() + 1);
+      return toLocalISO(d);
+    };
+
+    const defaultState = {
+      note: {
+        text: "Abang, balik kerja nanti kalau sempat singgah beli susu anak & roti ya.",
+        author: "Isteri",
+        updatedAt: "Hari ini"
+      },
+      groceries: [
+        { id: "g1", name: "Ayam Segar", category: "Barang Basah", status: "urgent", qty: "1 ekor potong 12", price: 18.50 },
+        { id: "g2", name: "Susu Tepung Anak", category: "Keperluan Rumah", status: "urgent", qty: "1 pek besar", price: 45.00 },
+        { id: "g3", name: "Beras Wangi 10kg", category: "Barang Kering", status: "low", qty: "1 kampit", price: 38.00 },
+        { id: "g4", name: "Minyak Masak 5kg", category: "Barang Kering", status: "ok", qty: "1 botol", price: 30.00 }
+      ],
+      appointments: [
+        { id: "a1", title: "Checkup Klinik Kesihatan", date: getTomorrowISO(), time: "09:00", category: "Kesihatan", location: "Klinik Kesihatan Hulu Langat" }
+      ],
+      savings: [
+        { id: "s1", title: "Tabung Cuti Keluarga", category: "Cuti & Percutian", target: 1500, saved: 650, deadline: "2027-03-13", lastBy: "Suami" },
+        { id: "s2", title: "Tabung Kecemasan Rumah", category: "Kecemasan", target: 3000, saved: 1200, deadline: "", lastBy: "Isteri" },
+        { id: "s3", title: "Persiapan Raya 2027", category: "Keluarga & Raya", target: 2000, saved: 400, deadline: "2027-03-01", lastBy: "Suami" }
+      ],
+      bills: [
+        { id: "b1", name: "Sewa Rumah", amount: 850, due: 1, paid: true },
+        { id: "b2", name: "Bil Elektrik (TNB)", amount: 110, due: 15, paid: false },
+        { id: "b3", name: "Internet / Wi-Fi", amount: 99, due: 25, paid: false }
+      ],
+      chores: [
+        { id: "c1", title: "Buang sampah & kemas dapur malam", done: false, doneBy: "" },
+        { id: "c2", title: "Basuh baju & sidai pagi", done: true, doneBy: "Isteri" }
+      ],
+      personalLeaves: [],
+      lastModifiedBy: ""
+    };
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const urlRoom = urlParams.get('room');
+
+    let userRole = localStorage.getItem('ournest_role') || 'Suami';
+    let schoolGroup = localStorage.getItem('ournest_school_group') || 'B';
+    let roomCode = (urlRoom || localStorage.getItem('ournest_room') || 'OURNEST-88').toUpperCase().trim();
+    localStorage.setItem('ournest_room', roomCode);
+
+    let appData = JSON.parse(localStorage.getItem(`ournest_data_${roomCode}`)) || JSON.parse(JSON.stringify(defaultState));
+    if (!appData.personalLeaves) appData.personalLeaves = [];
+    if (!appData.savings) appData.savings = JSON.parse(JSON.stringify(defaultState.savings));
+
+    let currentGroceryFilter = 'Semua';
+    let currentSavingFilter = 'Semua';
+
+    const nowInit = new Date();
+    let calViewYear = nowInit.getFullYear();
+    let calViewMonth = nowInit.getMonth();
+    let selectedCalDate = null;
+
+    // ==================== GREETING & DATE ====================
+    function setupHeaderDate() {
+      const now = new Date();
+      const hr = now.getHours();
+      let greet = "Selamat Malam";
+      if (hr < 12) greet = "Selamat Pagi";
+      else if (hr < 15) greet = "Selamat Tengah Hari";
+      else if (hr < 19) greet = "Selamat Petang";
+
+      document.getElementById('greeting-text').textContent = `${greet}, ${userRole}`;
+      const options = { weekday: 'short', day: 'numeric', month: 'short' };
+      document.getElementById('today-date-badge').textContent = now.toLocaleDateString('ms-MY', options);
+    }
+
+    // ==================== CLOUD SYNC ENGINE ====================
+    function connectRoomListener() {
+      updateSyncUI('connecting');
+      if (!db) {
+        updateSyncUI('offline');
+        return;
+      }
+
+      const roomRef = ref(db, `rooms/${roomCode}`);
+      onValue(roomRef, (snapshot) => {
+        isCloudConnected = true;
+        updateSyncUI('connected');
+        const cloudData = snapshot.val();
+
+        if (cloudData) {
+          isRemoteUpdate = true;
+          appData = {
+            note: cloudData.note || defaultState.note,
+            groceries: cloudData.groceries ? Object.values(cloudData.groceries) : [],
+            appointments: cloudData.appointments ? Object.values(cloudData.appointments) : [],
+            savings: cloudData.savings ? Object.values(cloudData.savings) : [],
+            bills: cloudData.bills ? Object.values(cloudData.bills) : [],
+            chores: cloudData.chores ? Object.values(cloudData.chores) : [],
+            personalLeaves: cloudData.personalLeaves ? Object.values(cloudData.personalLeaves) : [],
+            lastModifiedBy: cloudData.lastModifiedBy || ""
+          };
+          localStorage.setItem(`ournest_data_${roomCode}`, JSON.stringify(appData));
+          renderAll();
+
+          if (cloudData.lastModifiedBy && cloudData.lastModifiedBy !== userRole) {
+            showToast(`Dikemas kini oleh ${cloudData.lastModifiedBy}`);
+          }
+          isRemoteUpdate = false;
+        } else {
+          pushToCloud();
+        }
+      }, (error) => {
+        console.error("Firebase read error:", error);
+        isCloudConnected = false;
+        updateSyncUI('offline');
+      });
+    }
+
+    function pushToCloud() {
+      localStorage.setItem(`ournest_data_${roomCode}`, JSON.stringify(appData));
+      if (!db || isRemoteUpdate) return;
+
+      const payload = {
+        ...appData,
+        lastModifiedBy: userRole,
+        updatedTimestamp: Date.now()
+      };
+
+      const roomRef = ref(db, `rooms/${roomCode}`);
+      set(roomRef, payload).catch(err => console.error("Firebase write error:", err));
+    }
+
+    function updateSyncUI(status) {
+      const dot = document.getElementById('sync-dot');
+      const label = document.getElementById('sync-label');
+      const subtitle = document.getElementById('header-subtitle');
+
+      subtitle.textContent = `${userRole} • Bilik ${roomCode}`;
+      setupHeaderDate();
+
+      if (status === 'connected') {
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-500 sync-pulse';
+        label.textContent = roomCode;
+      } else if (status === 'connecting') {
+        dot.className = 'w-2 h-2 rounded-full bg-amber-500 animate-ping';
+        label.textContent = 'Sync...';
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-stone-400';
+        label.textContent = 'Lokal';
+      }
+    }
+
+    // ==================== HOLIDAY LOOKUP HELPERS ====================
+    function getSchoolHolidayLabel(isoDate) {
+      const ranges = SCHOOL_HOLIDAY_RANGES[schoolGroup] || SCHOOL_HOLIDAY_RANGES.B;
+      for (const r of ranges) {
+        if (isoDate >= r.start && isoDate <= r.end) {
+          return r.label;
+        }
+      }
+      return null;
+    }
+
+    function getPersonalLeaveForDate(isoDate) {
+      return (appData.personalLeaves || []).find(l => isoDate >= l.start && isoDate <= l.end);
+    }
+
+    function getHijriMonthApprox(year, monthIdx) {
+      try {
+        const midDate = new Date(year, monthIdx, 15);
+        const fmt = new Intl.DateTimeFormat('ms-MY-u-ca-islamic-umalqura', { month: 'long', year: 'numeric' });
+        return fmt.format(midDate);
+      } catch (e) {
+        return 'Kalendar Kuda Malaysia';
+      }
+    }
+
+    // ==================== RENDER FUNCTIONS ====================
+    function renderAll() {
+      renderDashboard();
+      renderGroceries();
+      renderKalendarKuda();
+      renderAppointments();
+      renderSavings();
+      renderBillsAndChores();
+      lucide.createIcons();
+    }
+
+    function renderDashboard() {
+      document.getElementById('sticky-note-text').textContent = `"${appData.note.text}"`;
+      document.getElementById('sticky-note-author').textContent = `Oleh: ${appData.note.author}`;
+      document.getElementById('sticky-note-time').textContent = appData.note.updatedAt;
+
+      const toBuy = appData.groceries.filter(g => g.status === 'urgent' || g.status === 'low');
+      const urgentCount = appData.groceries.filter(g => g.status === 'urgent').length;
+      const budgetSum = toBuy.reduce((acc, item) => acc + (parseFloat(item.price) || 0), 0);
+
+      document.getElementById('stat-grocery-urgent').textContent = urgentCount;
+      document.getElementById('stat-grocery-budget').textContent = `Anggaran: RM ${budgetSum.toFixed(2)}`;
+
+      const paidCount = appData.bills.filter(b => b.paid).length;
+      const totalBills = appData.bills.length;
+      const unpaidSum = appData.bills.filter(b => !b.paid).reduce((acc, b) => acc + (parseFloat(b.amount) || 0), 0);
+      const pct = totalBills > 0 ? Math.round((paidCount / totalBills) * 100) : 0;
+
+      document.getElementById('stat-bills-progress').textContent = `${paidCount}/${totalBills}`;
+      document.getElementById('stat-bills-bar').style.width = `${pct}%`;
+      document.getElementById('stat-bills-amount').textContent = `Baki: RM ${unpaidSum.toFixed(2)}`;
+
+      const savingsArr = appData.savings || [];
+      const totalSaved = savingsArr.reduce((acc, s) => acc + (parseFloat(s.saved) || 0), 0);
+      const totalTarget = savingsArr.reduce((acc, s) => acc + (parseFloat(s.target) || 0), 0);
+      const savPct = totalTarget > 0 ? Math.min(100, Math.round((totalSaved / totalTarget) * 100)) : 0;
+
+      document.getElementById('home-savings-subtitle').textContent = `${savingsArr.length} sasaran simpanan aktif`;
+      document.getElementById('home-savings-pct').textContent = `${savPct}%`;
+      document.getElementById('home-savings-bar').style.width = `${savPct}%`;
+      document.getElementById('home-savings-saved').textContent = `Terkumpul: RM ${totalSaved.toFixed(2)}`;
+      document.getElementById('home-savings-target').textContent = `Sasaran: RM ${totalTarget.toFixed(2)}`;
+
+      const homeApptContainer = document.getElementById('home-appointments-list');
+      const sortedAppts = [...appData.appointments].sort((a, b) => a.date.localeCompare(b.date)).slice(0, 2);
+
+      if (sortedAppts.length === 0) {
+        homeApptContainer.innerHTML = `<div class="bg-beige-card border border-beige-border rounded-3xl p-4 text-center text-xs text-beige-muted">Tiada appointment terdekat buat masa ini.</div>`;
+      } else {
+        homeApptContainer.innerHTML = sortedAppts.map(a => `
+          <div class="bg-beige-card border border-beige-border rounded-3xl p-4 shadow-card flex items-center justify-between gap-3">
+            <div class="space-y-1 min-w-0">
+              <div class="flex items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded-full bg-beige-soft text-beige-taupe text-[10px] font-bold">${getCountdownText(a.date)}</span>
+                <span class="text-[11px] text-beige-muted">${formatDateMY(a.date)} • ${a.time}</span>
+              </div>
+              <p class="text-sm font-bold text-beige-espresso truncate">${escapeHTML(a.title)}</p>
+              ${a.location ? `<p class="text-[11px] text-beige-muted flex items-center gap-1 truncate"><i data-lucide="map-pin" class="w-3 h-3 shrink-0 text-beige-taupe"></i> ${escapeHTML(a.location)}</p>` : ''}
+            </div>
+            ${a.location ? `
+              <a href="https://waze.com/ul?q=${encodeURIComponent(a.location)}" target="_blank" class="w-10 h-10 rounded-2xl bg-beige-soft text-beige-taupe flex items-center justify-center shrink-0 active:scale-95 transition" title="Navigasi Waze">
+                <i data-lucide="navigation" class="w-4 h-4"></i>
+              </a>
+            ` : ''}
+          </div>
+        `).join('');
+      }
+
+      const homeGroceryContainer = document.getElementById('home-urgent-groceries');
+      const urgentItems = appData.groceries.filter(g => g.status === 'urgent').slice(0, 4);
+
+      if (urgentItems.length === 0) {
+        homeGroceryContainer.innerHTML = `<div class="bg-beige-card border border-beige-border rounded-3xl p-4 text-center text-xs text-beige-muted">Semua barang dapur mencukupi!</div>`;
+      } else {
+        homeGroceryContainer.innerHTML = urgentItems.map(item => `
+          <div class="bg-beige-card border border-beige-border rounded-2xl px-4 py-3 flex items-center justify-between shadow-xs">
+            <div class="min-w-0 pr-2">
+              <p class="text-xs font-bold text-beige-espresso truncate">${escapeHTML(item.name)}</p>
+              <p class="text-[11px] text-beige-muted">${escapeHTML(item.category)} ${item.qty ? `• ${escapeHTML(item.qty)}` : ''}</p>
+            </div>
+            <button onclick="cycleGroceryStatus('${item.id}')" class="px-3 py-1 rounded-full bg-beige-terraSoft text-beige-terracotta text-[10px] font-bold shrink-0 active:scale-95 transition">
+              Beli Segera
+            </button>
+          </div>
+        `).join('');
+      }
+    }
+
+    function renderGroceries() {
+      const container = document.getElementById('grocery-list');
+      const toBuy = appData.groceries.filter(g => g.status === 'urgent' || g.status === 'low');
+      const budgetSum = toBuy.reduce((acc, item) => acc + (parseFloat(item.price) || 0), 0);
+      document.getElementById('grocery-total-budget').textContent = `RM ${budgetSum.toFixed(2)}`;
+
+      let filtered = appData.groceries;
+      if (currentGroceryFilter === 'Perlu Beli') {
+        filtered = appData.groceries.filter(g => g.status === 'urgent' || g.status === 'low');
+      } else if (currentGroceryFilter !== 'Semua') {
+        filtered = appData.groceries.filter(g => g.category === currentGroceryFilter);
+      }
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="bg-beige-card border border-beige-border rounded-3xl p-8 text-center text-xs text-beige-muted">Tiada senarai barang dalam kategori ini.</div>`;
+        return;
+      }
+
+      const statusConfig = {
+        urgent: { label: 'Beli Segera', cls: 'bg-beige-terraSoft text-beige-terracotta border border-beige-terracotta/20' },
+        low: { label: 'Hampir Habis', cls: 'bg-beige-amberSoft text-beige-amber border border-beige-amber/20' },
+        ok: { label: 'Ada Stok', cls: 'bg-beige-sageSoft text-beige-sage border border-beige-sage/20' }
+      };
+
+      container.innerHTML = filtered.map(item => {
+        const st = statusConfig[item.status] || statusConfig.ok;
+        return `
+          <div class="bg-beige-card border border-beige-border rounded-3xl p-4 shadow-card flex items-center justify-between gap-2">
+            <div class="flex-1 min-w-0">
+              <p class="text-sm font-bold text-beige-espresso truncate ${item.status === 'ok' ? 'line-through opacity-55' : ''}">${escapeHTML(item.name)}</p>
+              <p class="text-[11px] text-beige-muted mt-0.5">
+                ${escapeHTML(item.category)}
+                ${item.qty ? ` • ${escapeHTML(item.qty)}` : ''}
+                ${item.price > 0 ? ` • RM ${parseFloat(item.price).toFixed(2)}` : ''}
+              </p>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button onclick="cycleGroceryStatus('${item.id}')" class="px-2.5 py-1.5 rounded-full text-[11px] font-bold ${st.cls} active:scale-95 transition">
+                ${st.label}
+              </button>
+              <button onclick="openEditGroceryModal('${item.id}')" class="p-1.5 rounded-full text-beige-muted hover:bg-beige-soft hover:text-beige-taupe transition" title="Sunting">
+                <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+              </button>
+              <button onclick="deleteGrocery('${item.id}')" class="p-1.5 rounded-full text-beige-muted hover:bg-beige-soft hover:text-beige-terracotta transition" title="Padam">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ==================== TABUNG & SAVING TARGET RENDERER ====================
+    function renderSavings() {
+      const listEl = document.getElementById('savings-list');
+      const allSavings = appData.savings || [];
+
+      const totalSaved = allSavings.reduce((acc, s) => acc + (parseFloat(s.saved) || 0), 0);
+      const totalTarget = allSavings.reduce((acc, s) => acc + (parseFloat(s.target) || 0), 0);
+      const overallPct = totalTarget > 0 ? Math.min(100, Math.round((totalSaved / totalTarget) * 100)) : 0;
+
+      document.getElementById('savings-total-collected').textContent = `RM ${totalSaved.toFixed(2)}`;
+      document.getElementById('savings-total-goal').textContent = `Sasaran Keseluruhan: RM ${totalTarget.toFixed(2)}`;
+      document.getElementById('savings-overall-pct').textContent = `${overallPct}%`;
+      document.getElementById('savings-overall-bar').style.width = `${overallPct}%`;
+
+      let filtered = allSavings;
+      if (currentSavingFilter !== 'Semua') {
+        filtered = allSavings.filter(s => s.category === currentSavingFilter);
+      }
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<div class="bg-beige-card border border-beige-border rounded-3xl p-8 text-center text-xs text-beige-muted">Tiada sasaran simpanan dalam kategori ini. Tekan "+ Sasaran" di atas untuk mula menabung.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(s => {
+        const saved = parseFloat(s.saved) || 0;
+        const target = parseFloat(s.target) || 1;
+        const pct = Math.min(100, Math.round((saved / target) * 100));
+        const remaining = Math.max(0, target - saved);
+        const isDone = saved >= target;
+
+        return `
+          <div class="bg-beige-card border border-beige-border rounded-3xl p-4 shadow-card space-y-3">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${isDone ? 'bg-beige-sageSoft text-beige-sage' : 'bg-beige-amberSoft text-beige-amber'}">
+                    ${isDone ? 'Tercapai!' : escapeHTML(s.category)}
+                  </span>
+                  ${s.deadline ? `<span class="text-[11px] text-beige-muted flex items-center gap-1"><i data-lucide="calendar" class="w-3 h-3"></i> ${formatDateMY(s.deadline)}</span>` : ''}
+                </div>
+                <h3 class="text-base font-bold text-beige-espresso mt-1.5 truncate">${escapeHTML(s.title)}</h3>
+              </div>
+
+              <div class="flex items-center gap-1 shrink-0">
+                <button onclick="openEditSavingModal('${s.id}')" class="p-1.5 rounded-full text-beige-muted hover:bg-beige-soft hover:text-beige-taupe transition" title="Sunting">
+                  <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                </button>
+                <button onclick="deleteSavingTarget('${s.id}')" class="p-1.5 rounded-full text-beige-muted hover:bg-beige-soft hover:text-beige-terracotta transition" title="Padam">
+                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+            </div>
+
+            <!-- Amount & Progress Bar -->
+            <div class="space-y-1.5">
+              <div class="flex items-baseline justify-between">
+                <div>
+                  <span class="font-serif text-lg font-bold text-beige-espresso">RM ${saved.toFixed(2)}</span>
+                  <span class="text-xs text-beige-muted"> / RM ${target.toFixed(2)}</span>
+                </div>
+                <span class="text-xs font-extrabold ${isDone ? 'text-beige-sage' : 'text-beige-taupe'}">${pct}%</span>
+              </div>
+
+              <div class="w-full h-2.5 bg-beige-soft rounded-full overflow-hidden">
+                <div class="h-full rounded-full transition-all duration-300 ${isDone ? 'bg-beige-sage' : 'bg-beige-taupe'}" style="width: ${pct}%"></div>
+              </div>
+
+              <div class="flex items-center justify-between text-[11px] text-beige-muted pt-0.5">
+                <span>${isDone ? 'Sasaran penuh dicapai!' : `Baki perlu: RM ${remaining.toFixed(2)}`}</span>
+                ${s.lastBy ? `<span>Terakhir oleh: <strong class="text-beige-taupe">${escapeHTML(s.lastBy)}</strong></span>` : ''}
+              </div>
+            </div>
+
+            <!-- Action Button -->
+            <div class="pt-2 border-t border-beige-border/70 flex items-center justify-between gap-2">
+              <button onclick="quickAddFifty('${s.id}')" class="px-3 py-2 rounded-xl bg-beige-soft text-beige-taupe text-xs font-bold active:scale-95 transition">
+                + RM 50
+              </button>
+              <button onclick="openDepositModal('${s.id}')" class="flex-1 py-2 rounded-xl bg-beige-sage text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-2xs active:scale-95 transition">
+                <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i> Kemas Kini Simpanan
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ==================== KALENDAR KUDA RENDERER ====================
+    function renderKalendarKuda() {
+      const btnB = document.getElementById('grp-btn-B');
+      const btnA = document.getElementById('grp-btn-A');
+      btnB.className = schoolGroup === 'B'
+        ? 'px-2.5 py-1 rounded-lg text-[10px] font-bold bg-beige-taupe text-white shadow-xs transition'
+        : 'px-2.5 py-1 rounded-lg text-[10px] font-semibold text-beige-muted transition';
+      btnA.className = schoolGroup === 'A'
+        ? 'px-2.5 py-1 rounded-lg text-[10px] font-bold bg-beige-taupe text-white shadow-xs transition'
+        : 'px-2.5 py-1 rounded-lg text-[10px] font-semibold text-beige-muted transition';
+
+      const weekdayHeader = document.getElementById('cal-weekday-header');
+      weekdayHeader.innerHTML = `
+        <span class="text-beige-espresso">ISN</span>
+        <span class="text-beige-espresso">SEL</span>
+        <span class="text-beige-espresso">RAB</span>
+        <span class="text-beige-espresso">KHA</span>
+        <span class="${schoolGroup === 'A' ? 'text-beige-terracotta' : 'text-beige-espresso'}">JUM</span>
+        <span class="${schoolGroup === 'A' ? 'text-beige-terracotta' : 'text-beige-taupe'}">SAB</span>
+        <span class="${schoolGroup === 'B' ? 'text-beige-terracotta' : 'text-beige-espresso'}">AHA</span>
+      `;
+
+      const monthNamesMY = [
+        'JANUARI', 'FEBRUARI', 'MAC', 'APRIL', 'MEI', 'JUN',
+        'JULAI', 'OGOS', 'SEPTEMBER', 'OKTOBER', 'NOVEMBER', 'DISEMBER'
+      ];
+
+      document.getElementById('cal-month-title').textContent = `${monthNamesMY[calViewMonth]} ${calViewYear}`;
+      document.getElementById('cal-hijri-subtitle').textContent = getHijriMonthApprox(calViewYear, calViewMonth);
+
+      const grid = document.getElementById('cal-days-grid');
+      const firstDayOfMonth = new Date(calViewYear, calViewMonth, 1);
+      const startOffset = (firstDayOfMonth.getDay() + 6) % 7;
+      const daysInMonth = new Date(calViewYear, calViewMonth + 1, 0).getDate();
+
+      const todayISO = toLocalISO(new Date());
+      const monthPrefix = `${calViewYear}-${String(calViewMonth + 1).padStart(2, '0')}`;
+
+      const apptCountMap = {};
+      appData.appointments.forEach(a => {
+        if (a.date) apptCountMap[a.date] = (apptCountMap[a.date] || 0) + 1;
+      });
+
+      let cellsHTML = '';
+      for (let i = 0; i < startOffset; i++) {
+        cellsHTML += `<div class="h-12 rounded-xl bg-beige-soft/25"></div>`;
+      }
+
+      const monthHolidays = [];
+      const seenSchoolBreaks = new Set();
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const isoDate = `${monthPrefix}-${String(day).padStart(2, '0')}`;
+        const dateObj = new Date(calViewYear, calViewMonth, day);
+        const dow = dateObj.getDay();
+
+        const isToday = isoDate === todayISO;
+        const isSelected = isoDate === selectedCalDate;
+        const publicHol = MALAYSIA_PUBLIC_HOLIDAYS[isoDate] || null;
+        const personalLeave = getPersonalLeaveForDate(isoDate);
+        const schoolHol = getSchoolHolidayLabel(isoDate);
+        const apptCount = apptCountMap[isoDate] || 0;
+
+        if (publicHol) {
+          monthHolidays.push({ date: isoDate, title: publicHol, type: 'public' });
+        }
+        if (personalLeave && !monthHolidays.some(h => h.type === 'leave' && h.id === personalLeave.id)) {
+          monthHolidays.push({
+            id: personalLeave.id,
+            date: personalLeave.start === personalLeave.end ? formatDateMY(personalLeave.start) : `${formatDateMY(personalLeave.start)} - ${formatDateMY(personalLeave.end)}`,
+            title: personalLeave.title,
+            type: 'leave'
+          });
+        }
+        if (schoolHol && !seenSchoolBreaks.has(schoolHol)) {
+          seenSchoolBreaks.add(schoolHol);
+          const rangeObj = (SCHOOL_HOLIDAY_RANGES[schoolGroup] || []).find(r => r.label === schoolHol && isoDate >= r.start && isoDate <= r.end);
+          monthHolidays.push({
+            date: rangeObj ? `${formatDateMY(rangeObj.start)} - ${formatDateMY(rangeObj.end)}` : isoDate,
+            title: schoolHol,
+            type: 'school'
+          });
+        }
+
+        const isRedWeekend = schoolGroup === 'B' ? (dow === 0) : (dow === 5 || dow === 6);
+
+        let cellStyle = 'bg-beige-card border border-beige-border/70 hover:bg-beige-soft/60';
+        let numStyle = isRedWeekend ? 'text-beige-terracotta font-extrabold' : 'text-beige-espresso font-bold';
+        let subLabelHTML = '';
+
+        if (publicHol) {
+          cellStyle = 'bg-beige-terracotta border border-beige-terracotta shadow-xs';
+          numStyle = 'text-white font-extrabold';
+          subLabelHTML = `<span class="text-[7px] font-extrabold uppercase tracking-wider px-1 rounded-xs bg-white/20 text-white leading-tight">CUTI</span>`;
+        } else if (personalLeave) {
+          cellStyle = 'bg-beige-amberSoft border-2 border-dashed border-beige-amber';
+          numStyle = 'text-beige-amber font-extrabold';
+          subLabelHTML = `<span class="text-[7px] font-extrabold uppercase tracking-wider text-beige-amber leading-tight">AL</span>`;
+        } else if (schoolHol) {
+          cellStyle = 'bg-beige-sageSoft border border-beige-sage/40 border-b-[3px] border-b-beige-sage';
+          numStyle = isRedWeekend ? 'text-beige-terracotta font-extrabold' : 'text-beige-sage font-extrabold';
+          subLabelHTML = `<span class="text-[7px] font-extrabold uppercase tracking-wider text-beige-sage leading-tight">SEK</span>`;
+        }
+
+        if (isSelected) {
+          cellStyle = 'bg-beige-espresso border-2 border-beige-espresso shadow-md scale-[1.03] z-10';
+          numStyle = 'text-white font-extrabold';
+          if (publicHol) {
+            subLabelHTML = `<span class="text-[7px] font-extrabold uppercase px-1 rounded-xs bg-beige-terracotta text-white">CUTI</span>`;
+          } else if (personalLeave) {
+            subLabelHTML = `<span class="text-[7px] font-extrabold uppercase px-1 rounded-xs bg-beige-amber text-white">AL</span>`;
+          } else if (schoolHol) {
+            subLabelHTML = `<span class="text-[7px] font-extrabold uppercase px-1 rounded-xs bg-beige-sage text-white">SEK</span>`;
+          }
+        }
+
+        let apptDotHTML = '';
+        if (apptCount > 0) {
+          apptDotHTML = `<span class="absolute top-1 right-1 w-2 h-2 rounded-full ring-1 ring-white ${isSelected || publicHol ? 'bg-amber-300' : 'bg-beige-espresso'}"></span>`;
+        }
+
+        let todayRingHTML = isToday && !isSelected ? 'ring-2 ring-beige-espresso ring-offset-1' : '';
+
+        cellsHTML += `
+          <button type="button" onclick="toggleCalendarDate('${isoDate}')" class="relative h-12 rounded-xl flex flex-col items-center justify-center transition active:scale-95 ${cellStyle} ${todayRingHTML}">
+            ${apptDotHTML}
+            <span class="text-sm leading-none ${numStyle}">${day}</span>
+            <div class="h-3 flex items-center justify-center mt-0.5">${subLabelHTML}</div>
+          </button>
+        `;
+      }
+
+      grid.innerHTML = cellsHTML;
+
+      const selBox = document.getElementById('selected-date-holiday-box');
+      if (selectedCalDate) {
+        const pub = MALAYSIA_PUBLIC_HOLIDAYS[selectedCalDate];
+        const lv = getPersonalLeaveForDate(selectedCalDate);
+        const sch = getSchoolHolidayLabel(selectedCalDate);
+
+        if (pub || lv || sch) {
+          selBox.classList.remove('hidden');
+          const titles = [pub, lv ? `Cuti Sendiri: ${lv.title}` : null, sch].filter(Boolean);
+          document.getElementById('selected-holiday-title').textContent = `${formatDateMY(selectedCalDate)} — Maklumat Cuti`;
+          document.getElementById('selected-holiday-desc').textContent = titles.join(' • ');
+
+          if (pub) {
+            selBox.className = 'rounded-2xl p-3.5 flex items-start justify-between gap-2 bg-beige-terracotta text-white shadow-sm';
+          } else if (lv) {
+            selBox.className = 'rounded-2xl p-3.5 flex items-start justify-between gap-2 bg-beige-amberSoft border border-beige-amber text-beige-espresso';
+          } else {
+            selBox.className = 'rounded-2xl p-3.5 flex items-start justify-between gap-2 bg-beige-sageSoft border border-beige-sage text-beige-espresso';
+          }
+        } else {
+          selBox.classList.add('hidden');
+        }
+      } else {
+        selBox.classList.add('hidden');
+      }
+
+      const holListEl = document.getElementById('month-holidays-list');
+      document.getElementById('month-holidays-badge').textContent = `${monthHolidays.length} cuti`;
+
+      if (monthHolidays.length === 0) {
+        holListEl.innerHTML = `<p class="text-xs text-beige-muted py-1">Tiada cuti umum atau cuti penggal pada bulan ini.</p>`;
+      } else {
+        holListEl.innerHTML = monthHolidays.map(h => {
+          if (h.type === 'school') {
+            return `
+              <div class="flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl bg-beige-sageSoft border-l-4 border-beige-sage text-xs">
+                <div class="min-w-0">
+                  <span class="text-[9px] font-extrabold uppercase tracking-wider text-beige-sage block">Cuti Sekolah KPM</span>
+                  <span class="font-bold text-beige-espresso truncate block">${escapeHTML(h.title)}</span>
+                </div>
+                <span class="text-[10px] font-bold text-beige-sage shrink-0">${escapeHTML(h.date)}</span>
+              </div>
+            `;
+          }
+          if (h.type === 'leave') {
+            return `
+              <div class="flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl bg-beige-amberSoft border-l-4 border-beige-amber text-xs">
+                <div class="min-w-0">
+                  <span class="text-[9px] font-extrabold uppercase tracking-wider text-beige-amber block">Cuti Sendiri / AL</span>
+                  <p class="font-bold text-beige-espresso truncate">${escapeHTML(h.title)}</p>
+                  <p class="text-[10px] text-beige-muted">${escapeHTML(h.date)}</p>
+                </div>
+                <button onclick="deletePersonalLeave('${h.id}')" class="p-1 text-beige-amber hover:bg-white/60 rounded-full shrink-0" title="Padam Cuti">
+                  <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+            `;
+          }
+          return `
+            <div class="flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl bg-beige-terraSoft border-l-4 border-beige-terracotta text-xs">
+              <div class="min-w-0">
+                <span class="text-[9px] font-extrabold uppercase tracking-wider text-beige-terracotta block">Cuti Umum</span>
+                <span class="font-bold text-beige-espresso truncate block">${escapeHTML(h.title)}</span>
+              </div>
+              <span class="text-[10px] font-bold text-beige-terracotta shrink-0">${formatDateMY(h.date)}</span>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    function renderAppointments() {
+      const container = document.getElementById('appointments-list');
+      const sectionTitle = document.getElementById('appointments-section-title');
+      const clearBtn = document.getElementById('clear-date-filter-btn');
+
+      let list = [...appData.appointments].sort((a, b) => a.date.localeCompare(b.date));
+
+      if (selectedCalDate) {
+        list = list.filter(a => a.date === selectedCalDate);
+        sectionTitle.textContent = `Acara pada ${formatDateMY(selectedCalDate)}`;
+        clearBtn.classList.remove('hidden');
+      } else {
+        sectionTitle.textContent = 'Semua Appointment';
+        clearBtn.classList.add('hidden');
+      }
+
+      if (list.length === 0) {
+        const emptyMsg = selectedCalDate
+          ? `Tiada appointment pada ${formatDateMY(selectedCalDate)}. Tekan "+ Acara" untuk rekod pada tarikh ini.`
+          : 'Tiada appointment direkodkan. Tekan "+ Acara" di atas.';
+        container.innerHTML = `<div class="bg-beige-card border border-beige-border rounded-3xl p-6 text-center text-xs text-beige-muted">${emptyMsg}</div>`;
+        return;
+      }
+
+      container.innerHTML = list.map(a => `
+        <div class="bg-beige-card border border-beige-border rounded-3xl p-4 shadow-card space-y-3">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded-full bg-beige-soft text-beige-taupe text-[10px] font-bold">${getCountdownText(a.date)}</span>
+                <span class="text-[11px] font-medium text-beige-muted">${escapeHTML(a.category)}</span>
+              </div>
+              <h3 class="text-sm font-bold text-beige-espresso mt-2">${escapeHTML(a.title)}</h3>
+              <p class="text-xs text-beige-muted mt-0.5 flex items-center gap-1.5">
+                <i data-lucide="clock" class="w-3.5 h-3.5 text-beige-taupe"></i> ${formatDateMY(a.date)} • ${a.time}
+              </p>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button onclick="openEditAppointmentModal('${a.id}')" class="p-1.5 rounded-full text-beige-muted hover:bg-beige-soft hover:text-beige-taupe transition" title="Sunting">
+                <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+              </button>
+              <button onclick="deleteAppointment('${a.id}')" class="p-1.5 rounded-full text-beige-muted hover:bg-beige-soft hover:text-beige-terracotta transition" title="Padam">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+          </div>
+
+          ${a.location ? `
+            <div class="pt-3 border-t border-beige-border/70 flex items-center justify-between gap-2">
+              <span class="text-[11px] text-beige-muted truncate flex items-center gap-1.5">
+                <i data-lucide="map-pin" class="w-3.5 h-3.5 text-beige-taupe shrink-0"></i> ${escapeHTML(a.location)}
+              </span>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <a href="https://waze.com/ul?q=${encodeURIComponent(a.location)}" target="_blank" class="px-3 py-1 rounded-full bg-beige-soft text-beige-taupe text-[11px] font-bold">Waze</a>
+                <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(a.location)}" target="_blank" class="px-3 py-1 rounded-full bg-beige-soft text-beige-espresso text-[11px] font-bold">Maps</a>
+              </div>
+            </div>
+          ` : ''}
+        </div>
+      `).join('');
+    }
+
+    function renderBillsAndChores() {
+      const billsContainer = document.getElementById('bills-list');
+      if (appData.bills.length === 0) {
+        billsContainer.innerHTML = `<div class="bg-beige-card border border-beige-border rounded-3xl p-5 text-center text-xs text-beige-muted">Tiada rekod bil bulanan.</div>`;
+      } else {
+        billsContainer.innerHTML = appData.bills.map(b => `
+          <div class="bg-beige-card border border-beige-border rounded-3xl p-4 shadow-card flex items-center justify-between gap-2">
+            <div class="flex items-center gap-3.5 min-w-0">
+              <button onclick="toggleBillPaid('${b.id}')" class="w-6 h-6 rounded-xl border-2 flex items-center justify-center shrink-0 transition ${b.paid ? 'bg-beige-sage border-beige-sage text-white' : 'border-beige-taupe bg-beige-bg'}">
+                ${b.paid ? '<i data-lucide="check" class="w-3.5 h-3.5"></i>' : ''}
+              </button>
+              <div class="min-w-0">
+                <p class="text-sm font-bold text-beige-espresso truncate ${b.paid ? 'line-through opacity-55' : ''}">${escapeHTML(b.name)}</p>
+                <p class="text-[11px] text-beige-muted mt-0.5">RM ${parseFloat(b.amount).toFixed(2)} • Tarikh akhir: ${b.due}hb</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button onclick="openEditBillModal('${b.id}')" class="p-1.5 rounded-full text-beige-muted hover:bg-beige-soft hover:text-beige-taupe transition" title="Sunting">
+                <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+              </button>
+              <button onclick="deleteBill('${b.id}')" class="p-1.5 rounded-full text-beige-muted hover:bg-beige-soft hover:text-beige-terracotta transition" title="Padam">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      const choresContainer = document.getElementById('chores-list');
+      if (appData.chores.length === 0) {
+        choresContainer.innerHTML = `<div class="bg-beige-card border border-beige-border rounded-3xl p-5 text-center text-xs text-beige-muted">Tiada tugasan rumah disenaraikan.</div>`;
+      } else {
+        choresContainer.innerHTML = appData.chores.map(c => `
+          <div class="bg-beige-card border border-beige-border rounded-2xl px-4 py-3 flex items-center justify-between shadow-xs">
+            <div class="flex items-center gap-3">
+              <button onclick="toggleChore('${c.id}')" class="w-5 h-5 rounded-lg border-2 flex items-center justify-center transition ${c.done ? 'bg-beige-taupe border-beige-taupe text-white' : 'border-beige-taupe bg-beige-bg'}">
+                ${c.done ? '<i data-lucide="check" class="w-3 h-3"></i>' : ''}
+              </button>
+              <div>
+                <p class="text-xs font-semibold text-beige-espresso ${c.done ? 'line-through opacity-55' : ''}">${escapeHTML(c.title)}</p>
+                ${c.done && c.doneBy ? `<p class="text-[10px] text-beige-sage font-semibold mt-0.5">Selesai oleh ${escapeHTML(c.doneBy)}</p>` : ''}
+              </div>
+            </div>
+            <button onclick="deleteChore('${c.id}')" class="p-1 rounded-full text-beige-muted hover:text-beige-terracotta">
+              <i data-lucide="x" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        `).join('');
+      }
+    }
+
+    // ==================== USER ACTIONS ====================
+    window.switchTab = (tabName) => {
+      ['home', 'grocery', 'calendar', 'savings', 'bills'].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tabName);
+      });
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const isActive = btn.dataset.nav === tabName;
+        btn.className = isActive
+          ? 'nav-btn flex flex-col items-center justify-center py-2 rounded-2xl text-beige-card bg-beige-taupe font-semibold shadow-xs transition'
+          : 'nav-btn flex flex-col items-center justify-center py-2 rounded-2xl text-beige-muted font-medium hover:text-beige-espresso transition';
+      });
+    };
+
+    // --- Savings Actions ---
+    window.setSavingFilter = (filter) => {
+      currentSavingFilter = filter;
+      document.querySelectorAll('.s-filter-btn').forEach(btn => {
+        const active = btn.dataset.sfilter === filter;
+        btn.className = active
+          ? 's-filter-btn px-4 py-1.5 rounded-full text-xs font-semibold bg-beige-taupe text-white shadow-xs shrink-0 transition'
+          : 's-filter-btn px-4 py-1.5 rounded-full text-xs font-semibold bg-beige-card border border-beige-border text-beige-espresso shrink-0 transition';
+      });
+      renderSavings();
+      lucide.createIcons();
+    };
+
+    window.openAddSavingModal = () => {
+      document.getElementById('s-edit-id').value = '';
+      document.getElementById('saving-modal-title').textContent = 'Tambah Sasaran Simpanan';
+      document.getElementById('saving-submit-btn').textContent = 'Simpan Tabung';
+      document.getElementById('s-title').value = '';
+      document.getElementById('s-category').value = 'Cuti & Percutian';
+      document.getElementById('s-deadline').value = '';
+      document.getElementById('s-target').value = '';
+      document.getElementById('s-saved').value = '';
+      openModal('saving-modal');
+    };
+
+    window.openEditSavingModal = (id) => {
+      const item = (appData.savings || []).find(s => s.id === id);
+      if (!item) return;
+      document.getElementById('s-edit-id').value = item.id;
+      document.getElementById('saving-modal-title').textContent = 'Sunting Sasaran Simpanan';
+      document.getElementById('saving-submit-btn').textContent = 'Kemas Kini Tabung';
+      document.getElementById('s-title').value = item.title;
+      document.getElementById('s-category').value = item.category || 'Cuti & Percutian';
+      document.getElementById('s-deadline').value = item.deadline || '';
+      document.getElementById('s-target').value = item.target;
+      document.getElementById('s-saved').value = item.saved;
+      openModal('saving-modal');
+    };
+
+    window.saveSavingTarget = () => {
+      const editId = document.getElementById('s-edit-id').value;
+      const title = document.getElementById('s-title').value.trim();
+      const category = document.getElementById('s-category').value;
+      const deadline = document.getElementById('s-deadline').value;
+      const target = parseFloat(document.getElementById('s-target').value) || 0;
+      const saved = parseFloat(document.getElementById('s-saved').value) || 0;
+
+      if (!title || target <= 0) {
+        showToast('Sila masukkan nama tabung dan jumlah sasaran');
+        return;
+      }
+
+      if (!appData.savings) appData.savings = [];
+
+      if (editId) {
+        const idx = appData.savings.findIndex(s => s.id === editId);
+        if (idx !== -1) {
+          appData.savings[idx] = { ...appData.savings[idx], title, category, deadline, target, saved, lastBy: userRole };
+        }
+        showToast('Sasaran simpanan dikemas kini');
+      } else {
+        appData.savings.unshift({
+          id: 's_' + Date.now(),
+          title,
+          category,
+          deadline,
+          target,
+          saved,
+          lastBy: saved > 0 ? userRole : ''
+        });
+        showToast('Tabung baharu ditambah');
+      }
+
+      closeModal('saving-modal');
+      renderAll();
+      pushToCloud();
+    };
+
+    window.quickAddFifty = (id) => {
+      const item = (appData.savings || []).find(s => s.id === id);
+      if (!item) return;
+      item.saved = (parseFloat(item.saved) || 0) + 50;
+      item.lastBy = userRole;
+      renderAll();
+      pushToCloud();
+      showToast(`+RM 50.00 disimpan ke ${item.title}`);
+    };
+
+    window.openDepositModal = (id) => {
+      const item = (appData.savings || []).find(s => s.id === id);
+      if (!item) return;
+      document.getElementById('dep-saving-id').value = item.id;
+      document.getElementById('deposit-modal-title').textContent = item.title;
+      document.getElementById('deposit-modal-subtitle').textContent = `Terkumpul: RM ${parseFloat(item.saved).toFixed(2)} / RM ${parseFloat(item.target).toFixed(2)}`;
+      document.getElementById('dep-amount').value = '';
+      openModal('deposit-modal');
+    };
+
+    window.setDepositAmount = (amt) => {
+      document.getElementById('dep-amount').value = amt;
+    };
+
+    window.applySavingTransaction = (mode) => {
+      const id = document.getElementById('dep-saving-id').value;
+      const amt = parseFloat(document.getElementById('dep-amount').value) || 0;
+      if (amt <= 0) {
+        showToast('Sila masukkan jumlah RM');
+        return;
+      }
+      const item = (appData.savings || []).find(s => s.id === id);
+      if (!item) return;
+
+      const current = parseFloat(item.saved) || 0;
+      if (mode === 'add') {
+        item.saved = current + amt;
+        item.lastBy = userRole;
+        showToast(`+RM ${amt.toFixed(2)} ditambah oleh ${userRole}`);
+      } else {
+        item.saved = Math.max(0, current - amt);
+        item.lastBy = userRole;
+        showToast(`RM ${amt.toFixed(2)} dikeluarkan dari tabung`);
+      }
+
+      closeModal('deposit-modal');
+      renderAll();
+      pushToCloud();
+    };
+
+    window.deleteSavingTarget = (id) => {
+      appData.savings = (appData.savings || []).filter(s => s.id !== id);
+      renderAll();
+      pushToCloud();
+      showToast('Tabung dipadam');
+    };
+
+    // --- Calendar Actions ---
+    window.setSchoolGroup = (grp) => {
+      schoolGroup = grp;
+      localStorage.setItem('ournest_school_group', grp);
+      renderKalendarKuda();
+      lucide.createIcons();
+    };
+
+    window.changeCalendarMonth = (delta) => {
+      calViewMonth += delta;
+      if (calViewMonth < 0) {
+        calViewMonth = 11;
+        calViewYear--;
+      } else if (calViewMonth > 11) {
+        calViewMonth = 0;
+        calViewYear++;
+      }
+      renderKalendarKuda();
+      lucide.createIcons();
+    };
+
+    window.jumpToTodayCalendar = () => {
+      const now = new Date();
+      calViewYear = now.getFullYear();
+      calViewMonth = now.getMonth();
+      selectedCalDate = toLocalISO(now);
+      renderKalendarKuda();
+      renderAppointments();
+      lucide.createIcons();
+    };
+
+    window.toggleCalendarDate = (isoDate) => {
+      selectedCalDate = (selectedCalDate === isoDate) ? null : isoDate;
+      renderKalendarKuda();
+      renderAppointments();
+      lucide.createIcons();
+    };
+
+    window.clearCalendarDateFilter = () => {
+      selectedCalDate = null;
+      renderKalendarKuda();
+      renderAppointments();
+      lucide.createIcons();
+    };
+
+    window.openAddLeaveModal = () => {
+      const defaultDate = selectedCalDate || getTomorrowISO();
+      document.getElementById('l-title').value = `Annual Leave (${userRole})`;
+      document.getElementById('l-start').value = defaultDate;
+      document.getElementById('l-end').value = defaultDate;
+      openModal('leave-modal');
+    };
+
+    window.savePersonalLeave = () => {
+      const title = document.getElementById('l-title').value.trim();
+      const start = document.getElementById('l-start').value;
+      const end = document.getElementById('l-end').value || start;
+      if (!title || !start) return;
+
+      if (!appData.personalLeaves) appData.personalLeaves = [];
+      appData.personalLeaves.push({
+        id: 'lv_' + Date.now(),
+        title,
+        start: start <= end ? start : end,
+        end: end >= start ? end : start
+      });
+
+      const [y, m] = start.split('-').map(Number);
+      calViewYear = y;
+      calViewMonth = m - 1;
+
+      closeModal('leave-modal');
+      renderAll();
+      pushToCloud();
+      showToast('Tarikh cuti ditanda pada Kalendar Kuda');
+    };
+
+    window.deletePersonalLeave = (id) => {
+      appData.personalLeaves = (appData.personalLeaves || []).filter(l => l.id !== id);
+      renderAll();
+      pushToCloud();
+      showToast('Tanda cuti dipadam');
+    };
+
+    window.openModal = (id) => {
+      if (id === 'sync-modal') {
+        document.getElementById('input-room-code').value = roomCode;
+        updateRoleButtonsUI();
+      }
+      document.getElementById(id).classList.remove('hidden');
+    };
+
+    window.closeModal = (id) => {
+      document.getElementById(id).classList.add('hidden');
+    };
+
+    window.selectRole = (role) => {
+      userRole = role;
+      updateRoleButtonsUI();
+    };
+
+    function updateRoleButtonsUI() {
+      const btnSuami = document.getElementById('role-suami');
+      const btnIsteri = document.getElementById('role-isteri');
+      const activeCls = 'py-3 px-3 rounded-2xl border-2 border-beige-taupe bg-beige-soft text-beige-taupe text-xs font-bold flex items-center justify-center gap-2 transition';
+      const inactiveCls = 'py-3 px-3 rounded-2xl border border-beige-border bg-beige-bg text-beige-muted text-xs font-semibold flex items-center justify-center gap-2 transition';
+
+      btnSuami.className = userRole === 'Suami' ? activeCls : inactiveCls;
+      btnIsteri.className = userRole === 'Isteri' ? activeCls : inactiveCls;
+    }
+
+    window.saveSyncSettings = () => {
+      const newRoom = document.getElementById('input-room-code').value.toUpperCase().trim().replace(/[^A-Z0-9-_]/g, '');
+      if (!newRoom) {
+        showToast('Sila masukkan Kod Keluarga');
+        return;
+      }
+      roomCode = newRoom;
+      localStorage.setItem('ournest_role', userRole);
+      localStorage.setItem('ournest_room', roomCode);
+      closeModal('sync-modal');
+      showToast(`Disambung ke bilik ${roomCode}`);
+      connectRoomListener();
+    };
+
+    window.invitePartnerWhatsApp = () => {
+      const baseUrl = window.location.origin + window.location.pathname;
+      const inviteUrl = `${baseUrl}?room=${encodeURIComponent(roomCode)}`;
+      const msg = `Sayang, jom guna *OurNest* untuk kongsi senarai barang dapur, Kalendar Kuda & Tabung Cuti kita.\n\nTekan pautan ini untuk terus masuk ruang keluarga kita (*${roomCode}*):\n${inviteUrl}`;
+      window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
+    };
+
+    window.openNoteEditor = () => {
+      document.getElementById('input-note-text').value = appData.note.text;
+      openModal('note-modal');
+    };
+
+    window.saveStickyNote = () => {
+      const text = document.getElementById('input-note-text').value.trim();
+      if (!text) return;
+      const now = new Date();
+      const timeStr = now.toLocaleTimeString('ms-MY', { hour: '2-digit', minute: '2-digit' });
+      appData.note = {
+        text,
+        author: userRole,
+        updatedAt: `Hari ini, ${timeStr}`
+      };
+      closeModal('note-modal');
+      renderAll();
+      pushToCloud();
+      showToast('Nota pasangan dikemas kini');
+    };
+
+    // --- Grocery Add & Edit ---
+    window.setGroceryFilter = (filter) => {
+      currentGroceryFilter = filter;
+      document.querySelectorAll('.g-filter-btn').forEach(btn => {
+        const active = btn.dataset.filter === filter;
+        btn.className = active
+          ? 'g-filter-btn px-4 py-1.5 rounded-full text-xs font-semibold bg-beige-taupe text-white shadow-xs shrink-0 transition'
+          : 'g-filter-btn px-4 py-1.5 rounded-full text-xs font-semibold bg-beige-card border border-beige-border text-beige-espresso shrink-0 transition';
+      });
+      renderGroceries();
+      lucide.createIcons();
+    };
+
+    window.openAddGroceryModal = () => {
+      document.getElementById('g-edit-id').value = '';
+      document.getElementById('grocery-modal-title').textContent = 'Tambah Barang Dapur';
+      document.getElementById('grocery-submit-btn').textContent = 'Simpan ke Senarai';
+      document.getElementById('g-name').value = '';
+      document.getElementById('g-category').value = 'Barang Basah';
+      document.getElementById('g-status').value = 'urgent';
+      document.getElementById('g-qty').value = '';
+      document.getElementById('g-price').value = '';
+      openModal('grocery-modal');
+    };
+
+    window.openEditGroceryModal = (id) => {
+      const item = appData.groceries.find(g => g.id === id);
+      if (!item) return;
+      document.getElementById('g-edit-id').value = item.id;
+      document.getElementById('grocery-modal-title').textContent = 'Sunting Barang Dapur';
+      document.getElementById('grocery-submit-btn').textContent = 'Kemas Kini Barang';
+      document.getElementById('g-name').value = item.name;
+      document.getElementById('g-category').value = item.category;
+      document.getElementById('g-status').value = item.status;
+      document.getElementById('g-qty').value = item.qty || '';
+      document.getElementById('g-price').value = item.price || '';
+      openModal('grocery-modal');
+    };
+
+    window.saveGroceryItem = () => {
+      const editId = document.getElementById('g-edit-id').value;
+      const name = document.getElementById('g-name').value.trim();
+      if (!name) return;
+
+      const category = document.getElementById('g-category').value;
+      const status = document.getElementById('g-status').value;
+      const qty = document.getElementById('g-qty').value.trim();
+      const price = parseFloat(document.getElementById('g-price').value) || 0;
+
+      if (editId) {
+        const idx = appData.groceries.findIndex(g => g.id === editId);
+        if (idx !== -1) {
+          appData.groceries[idx] = { ...appData.groceries[idx], name, category, status, qty, price };
+        }
+        showToast('Barang dapur dikemas kini');
+      } else {
+        appData.groceries.unshift({
+          id: 'g_' + Date.now(),
+          name,
+          category,
+          status,
+          qty,
+          price
+        });
+        showToast('Barang dapur ditambah');
+      }
+
+      closeModal('grocery-modal');
+      renderAll();
+      pushToCloud();
+    };
+
+    window.cycleGroceryStatus = (id) => {
+      const order = ['urgent', 'low', 'ok'];
+      const item = appData.groceries.find(g => g.id === id);
+      if (!item) return;
+      const nextIdx = (order.indexOf(item.status) + 1) % order.length;
+      item.status = order[nextIdx];
+      renderAll();
+      pushToCloud();
+    };
+
+    window.deleteGrocery = (id) => {
+      appData.groceries = appData.groceries.filter(g => g.id !== id);
+      renderAll();
+      pushToCloud();
+    };
+
+    window.shareGroceriesWhatsApp = () => {
+      const toBuy = appData.groceries.filter(g => g.status === 'urgent' || g.status === 'low');
+      if (toBuy.length === 0) {
+        showToast('Tiada barang perlu dibeli buat masa ini');
+        return;
+      }
+      const lines = toBuy.map((item, i) => `${i + 1}. ${item.name}${item.qty ? ` (${item.qty})` : ''} — ${item.status === 'urgent' ? 'Segera' : 'Hampir Habis'}`);
+      const total = toBuy.reduce((sum, g) => sum + (parseFloat(g.price) || 0), 0);
+      const text = `*Senarai Barang Dapur (OurNest)*\n\n${lines.join('\n')}\n\nAnggaran Bajet: *RM ${total.toFixed(2)}*`;
+      window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
+    };
+
+    // --- Appointment Add & Edit ---
+    window.openAddAppointmentModal = () => {
+      document.getElementById('a-edit-id').value = '';
+      document.getElementById('appointment-modal-title').textContent = 'Tambah Appointment';
+      document.getElementById('appointment-submit-btn').textContent = 'Simpan Appointment';
+      document.getElementById('a-title').value = '';
+      document.getElementById('a-date').value = selectedCalDate || getTomorrowISO();
+      document.getElementById('a-time').value = '09:00';
+      document.getElementById('a-category').value = 'Kesihatan';
+      document.getElementById('a-location').value = '';
+      openModal('appointment-modal');
+    };
+
+    window.openEditAppointmentModal = (id) => {
+      const appt = appData.appointments.find(a => a.id === id);
+      if (!appt) return;
+      document.getElementById('a-edit-id').value = appt.id;
+      document.getElementById('appointment-modal-title').textContent = 'Sunting Appointment';
+      document.getElementById('appointment-submit-btn').textContent = 'Kemas Kini Appointment';
+      document.getElementById('a-title').value = appt.title;
+      document.getElementById('a-date').value = appt.date;
+      document.getElementById('a-time').value = appt.time || '09:00';
+      document.getElementById('a-category').value = appt.category || 'Kesihatan';
+      document.getElementById('a-location').value = appt.location || '';
+      openModal('appointment-modal');
+    };
+
+    window.saveAppointment = () => {
+      const editId = document.getElementById('a-edit-id').value;
+      const title = document.getElementById('a-title').value.trim();
+      const date = document.getElementById('a-date').value;
+      const time = document.getElementById('a-time').value;
+      const category = document.getElementById('a-category').value;
+      const location = document.getElementById('a-location').value.trim();
+
+      if (!title || !date) return;
+
+      if (editId) {
+        const idx = appData.appointments.findIndex(a => a.id === editId);
+        if (idx !== -1) {
+          appData.appointments[idx] = { ...appData.appointments[idx], title, date, time, category, location };
+        }
+        showToast('Appointment dikemas kini');
+      } else {
+        appData.appointments.push({
+          id: 'a_' + Date.now(),
+          title,
+          date,
+          time,
+          category,
+          location
+        });
+        showToast('Appointment disimpan');
+      }
+
+      const [y, m] = date.split('-').map(Number);
+      calViewYear = y;
+      calViewMonth = m - 1;
+
+      closeModal('appointment-modal');
+      renderAll();
+      pushToCloud();
+    };
+
+    window.deleteAppointment = (id) => {
+      appData.appointments = appData.appointments.filter(a => a.id !== id);
+      renderAll();
+      pushToCloud();
+    };
+
+    // --- Bills Add, Edit & Monthly Reset ---
+    window.openAddBillModal = () => {
+      document.getElementById('b-edit-id').value = '';
+      document.getElementById('bill-modal-title').textContent = 'Tambah Bil Bulanan';
+      document.getElementById('bill-submit-btn').textContent = 'Simpan Bil';
+      document.getElementById('b-name').value = '';
+      document.getElementById('b-amount').value = '';
+      document.getElementById('b-due').value = '';
+      openModal('bill-modal');
+    };
+
+    window.openEditBillModal = (id) => {
+      const bill = appData.bills.find(b => b.id === id);
+      if (!bill) return;
+      document.getElementById('b-edit-id').value = bill.id;
+      document.getElementById('bill-modal-title').textContent = 'Sunting Bil Bulanan';
+      document.getElementById('bill-submit-btn').textContent = 'Kemas Kini Bil';
+      document.getElementById('b-name').value = bill.name;
+      document.getElementById('b-amount').value = bill.amount;
+      document.getElementById('b-due').value = bill.due;
+      openModal('bill-modal');
+    };
+
+    window.saveBill = () => {
+      const editId = document.getElementById('b-edit-id').value;
+      const name = document.getElementById('b-name').value.trim();
+      const amount = parseFloat(document.getElementById('b-amount').value) || 0;
+      const due = parseInt(document.getElementById('b-due').value) || 1;
+      if (!name) return;
+
+      if (editId) {
+        const idx = appData.bills.findIndex(b => b.id === editId);
+        if (idx !== -1) {
+          appData.bills[idx] = { ...appData.bills[idx], name, amount, due };
+        }
+        showToast('Bil dikemas kini');
+      } else {
+        appData.bills.push({
+          id: 'b_' + Date.now(),
+          name,
+          amount,
+          due,
+          paid: false
+        });
+        showToast('Bil ditambah');
+      }
+
+      closeModal('bill-modal');
+      renderAll();
+      pushToCloud();
+    };
+
+    window.toggleBillPaid = (id) => {
+      const bill = appData.bills.find(b => b.id === id);
+      if (!bill) return;
+      bill.paid = !bill.paid;
+      renderAll();
+      pushToCloud();
+    };
+
+    window.resetMonthlyBills = () => {
+      if (appData.bills.length === 0) {
+        showToast('Tiada senarai bil untuk di-reset');
+        return;
+      }
+      if (!confirm('Tandakan semua bil bulanan sebagai Belum Bayar untuk bulan baharu?')) return;
+      appData.bills = appData.bills.map(b => ({ ...b, paid: false }));
+      renderAll();
+      pushToCloud();
+      showToast('Semua bil di-reset untuk bulan baharu');
+    };
+
+    window.deleteBill = (id) => {
+      appData.bills = appData.bills.filter(b => b.id !== id);
+      renderAll();
+      pushToCloud();
+    };
+
+    // --- Chores ---
+    window.addChore = () => {
+      const title = document.getElementById('c-title').value.trim();
+      if (!title) return;
+      appData.chores.push({
+        id: 'c_' + Date.now(),
+        title,
+        done: false,
+        doneBy: ''
+      });
+      document.getElementById('c-title').value = '';
+      closeModal('chore-modal');
+      renderAll();
+      pushToCloud();
+      showToast('Tugasan ditambah');
+    };
+
+    window.toggleChore = (id) => {
+      const chore = appData.chores.find(c => c.id === id);
+      if (!chore) return;
+      chore.done = !chore.done;
+      chore.doneBy = chore.done ? userRole : '';
+      renderAll();
+      pushToCloud();
+    };
+
+    window.deleteChore = (id) => {
+      appData.chores = appData.chores.filter(c => c.id !== id);
+      renderAll();
+      pushToCloud();
+    };
+
+    window.resetAllData = () => {
+      if (!confirm('Kosongkan semua senarai dalam bilik keluarga ini?')) return;
+      appData = {
+        note: { text: "Selamat datang ke OurNest!", author: userRole, updatedAt: "Baru sebentar" },
+        groceries: [],
+        appointments: [],
+        savings: [],
+        bills: [],
+        chores: [],
+        personalLeaves: []
+      };
+      selectedCalDate = null;
+      closeModal('sync-modal');
+      renderAll();
+      pushToCloud();
+      showToast('Semua data dikosongkan');
+    };
+
+    // ==================== HELPERS & PWA MANIFEST ====================
+    function escapeHTML(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    function formatDateMY(isoDate) {
+      if (!isoDate) return '';
+      const [y, m, d] = isoDate.split('-');
+      const months = ['Jan', 'Feb', 'Mac', 'Apr', 'Mei', 'Jun', 'Jul', 'Ogos', 'Sep', 'Okt', 'Nov', 'Dis'];
+      return `${parseInt(d)} ${months[parseInt(m) - 1]} ${y}`;
+    }
+
+    function getCountdownText(isoDate) {
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const target = new Date(isoDate + 'T00:00:00');
+      const diffDays = Math.round((target - today) / (1000 * 60 * 60 * 24));
+
+      if (diffDays < 0) return 'Sudah Lepas';
+      if (diffDays === 0) return 'Hari Ini';
+      if (diffDays === 1) return 'Esok';
+      return `${diffDays} Hari Lagi`;
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => toast.classList.add('hidden'), 2600);
+    }
+
+    function setupPWA() {
+      const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#8A6A4F"/><path d="M256 124L112 244h44v136h200V244h44L256 124z" fill="#FCFBF8"/><path d="M256 298c-22-18-48-38-48-62 0-16 12-28 28-28 10 0 16 5 20 12 4-7 10-12 20-12 16 0 28 12 28 28 0 24-26 44-48 62z" fill="#B84A39"/></svg>`;
+      const iconUrl = 'data:image/svg+xml;base64,' + btoa(svgIcon);
+
+      const appleIcon = document.createElement('link');
+      appleIcon.rel = 'apple-touch-icon';
+      appleIcon.href = iconUrl;
+      document.head.appendChild(appleIcon);
+
+      const manifest = {
+        name: 'OurNest — Ruang Suami & Isteri',
+        short_name: 'OurNest',
+        start_url: window.location.pathname,
+        display: 'standalone',
+        background_color: '#F4EFE6',
+        theme_color: '#F4EFE6',
+        icons: [{ src: iconUrl, sizes: '512x512', type: 'image/svg+xml' }]
+      };
+      const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+      const manifestLink = document.createElement('link');
+      manifestLink.rel = 'manifest';
+      manifestLink.href = URL.createObjectURL(blob);
+      document.head.appendChild(manifestLink);
+    }
+
+    // Initialize
+    setupPWA();
+    setupHeaderDate();
+    renderAll();
+    connectRoomListener();
+  </script>
+</body>
+</html>
